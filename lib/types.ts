@@ -15,6 +15,11 @@ export interface Chain {
   created_at: string;
   updated_at: string;
   completed_at: string | null;
+  receiver_name?: string | null;
+  receiver_phone?: string | null;
+  transporter_name?: string | null;
+  transporter_phone?: string | null;
+  vehicle_details?: string | null;
 }
 
 export interface CustodyEvent {

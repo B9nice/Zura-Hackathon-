@@ -39,7 +39,7 @@ export async function POST(request: Request) {
   try {
     const admin = await requireAdmin(request);
     if (!admin) return unauthorized();
-    const body = await readJson<{ item?: string; origin?: string; destination?: string; senderPhone?: string }>(request);
+    const body = await readJson<{ item?: string; origin?: string; destination?: string; senderPhone?: string; receiverName?: string; receiverPhone?: string; transporterName?: string; transporterPhone?: string; vehicleDetails?: string }>(request);
     if (!body.item || !body.origin || !body.destination || !body.senderPhone) {
       return badRequest("Item, origin, destination and sender phone are required.");
     }
@@ -48,6 +48,11 @@ export async function POST(request: Request) {
       origin: body.origin,
       destination: body.destination,
       senderPhone: body.senderPhone,
+      receiverName: body.receiverName,
+      receiverPhone: body.receiverPhone,
+      transporterName: body.transporterName,
+      transporterPhone: body.transporterPhone,
+      vehicleDetails: body.vehicleDetails,
       source: "dashboard",
     });
     return NextResponse.json({ chain }, { status: 201 });

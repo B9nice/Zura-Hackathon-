@@ -192,6 +192,11 @@ export async function createChain(input: {
   destination: string;
   senderPhone: string;
   source: CommandSource;
+  receiverName?: string;
+  receiverPhone?: string;
+  transporterName?: string;
+  transporterPhone?: string;
+  vehicleDetails?: string;
 }): Promise<Chain> {
   const sender = normalizePhone(input.senderPhone);
   if (!sender) throw new Error("A valid sender phone number in international format is required.");
@@ -205,22 +210,31 @@ export async function createChain(input: {
     throw new Error("Item, origin or destination is too long.");
   }
 
+  const details = {
+    receiver_name: input.receiverName?.trim().slice(0, 120) || null,
+    receiver_phone: input.receiverPhone ? normalizePhone(input.receiverPhone) : null,
+    transporter_name: input.transporterName?.trim().slice(0, 120) || null,
+    transporter_phone: input.transporterPhone ? normalizePhone(input.transporterPhone) : null,
+    vehicle_details: input.vehicleDetails?.trim().slice(0, 200) || null,
+  };
   let chain: Chain | null = null;
   for (let attempt = 0; attempt < 8 && !chain; attempt += 1) {
-    const { data, error } = await db()
-      .from("chains")
-      .insert({
-        chain_code: generateChainCode(),
-        item_description: item,
-        sender_phone: sender,
-        origin_location: origin,
-        destination_location: destination,
-        current_custodian_phone: sender,
-        status: "active",
-      })
-      .select("*")
-      .single();
-    if (!error && data) chain = data as Chain;
+    const base = {
+      chain_code: generateChainCode(),
+      item_description: item,
+      sender_phone: sender,
+      origin_location: origin,
+      destination_location: destination,
+      current_custodian_phone: sender,
+      status: "active",
+    };
+    let { data, error } = await db().from("chains").insert({ ...base, ...details }).select("*").single();
+    if (error && /column|schema cache/i.test(error.message)) {
+      // Details columns not migrated yet: store details in the created
+      // event metadata instead so nothing is lost.
+      ({ data, error } = await db().from("chains").insert(base).select("*").single());
+    }
+    if (!error && data) chain = { ...(data as Chain), ...details };
     else if (error && !/duplicate|unique/i.test(error.message)) throw new Error(error.message);
   }
   if (!chain) throw new Error("Could not generate a unique chain code. Please retry.");
@@ -230,7 +244,7 @@ export async function createChain(input: {
     actorPhone: sender,
     fromPhone: sender,
     toPhone: sender,
-    metadata: { item, origin, destination, source: input.source },
+    metadata: { item, origin, destination, source: input.source, ...details },
   });
   await audit("chain_created", input.source, sender, chain.id, { code: chain.chain_code, item, origin, destination });
   return chain;

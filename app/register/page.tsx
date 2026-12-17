@@ -12,6 +12,11 @@ export default function RegisterPage() {
   const [origin, setOrigin] = useState("");
   const [destination, setDestination] = useState("");
   const [senderPhone, setSenderPhone] = useState("");
+  const [receiverName, setReceiverName] = useState("");
+  const [receiverPhone, setReceiverPhone] = useState("");
+  const [transporterName, setTransporterName] = useState("");
+  const [transporterPhone, setTransporterPhone] = useState("");
+  const [vehicleDetails, setVehicleDetails] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [created, setCreated] = useState<Chain | null>(null);
@@ -24,7 +29,7 @@ export default function RegisterPage() {
     try {
       const result = await apiJson<{ chain: Chain }>("/api/chains", {
         method: "POST",
-        body: JSON.stringify({ item, origin, destination, senderPhone }),
+        body: JSON.stringify({ item, origin, destination, senderPhone, receiverName, receiverPhone, transporterName, transporterPhone, vehicleDetails }),
       });
       setCreated(result.chain);
     } catch (err) {
@@ -62,6 +67,26 @@ export default function RegisterPage() {
             <div className="field">
               <label htmlFor="destination">Destination</label>
               <input id="destination" required maxLength={120} value={destination} onChange={(e) => setDestination(e.target.value)} placeholder="Abuja" />
+            </div>
+            <div className="field">
+              <label htmlFor="receiverName">Receiver name (who it is meant for)</label>
+              <input id="receiverName" value={receiverName} onChange={(e) => setReceiverName(e.target.value)} placeholder="e.g. Mrs Adebayo, Hall B invigilator" />
+            </div>
+            <div className="field">
+              <label htmlFor="receiverPhone">Receiver phone</label>
+              <input id="receiverPhone" value={receiverPhone} onChange={(e) => setReceiverPhone(e.target.value)} placeholder="+234..." inputMode="tel" />
+            </div>
+            <div className="field">
+              <label htmlFor="transporterName">Transporter / dispatch rider name</label>
+              <input id="transporterName" value={transporterName} onChange={(e) => setTransporterName(e.target.value)} placeholder="e.g. Musa (dispatch rider)" />
+            </div>
+            <div className="field">
+              <label htmlFor="transporterPhone">Transporter phone</label>
+              <input id="transporterPhone" value={transporterPhone} onChange={(e) => setTransporterPhone(e.target.value)} placeholder="+234..." inputMode="tel" />
+            </div>
+            <div className="field full">
+              <label htmlFor="vehicle">Vehicle details</label>
+              <input id="vehicle" value={vehicleDetails} onChange={(e) => setVehicleDetails(e.target.value)} placeholder="e.g. Bajaj motorcycle, plate KJA-482-XK, red box" />
             </div>
             <div className="field full">
               <label htmlFor="sender">Sender WhatsApp number</label>

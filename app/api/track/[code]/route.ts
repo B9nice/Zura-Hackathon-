@@ -30,6 +30,13 @@ export async function GET(_req: Request, { params }: { params: Promise<{ code: s
         created_at: chain.created_at,
         completed_at: chain.completed_at,
       },
+      details: {
+        receiver_name: chain.receiver_name ?? (events[0]?.metadata?.receiver_name as string | undefined) ?? null,
+        receiver_phone: maskPhone(chain.receiver_phone ?? (events[0]?.metadata?.receiver_phone as string | undefined) ?? null),
+        transporter_name: chain.transporter_name ?? (events[0]?.metadata?.transporter_name as string | undefined) ?? null,
+        transporter_phone: maskPhone(chain.transporter_phone ?? (events[0]?.metadata?.transporter_phone as string | undefined) ?? null),
+        vehicle_details: chain.vehicle_details ?? (events[0]?.metadata?.vehicle_details as string | undefined) ?? null,
+      },
       missing,
       missingReason: missing
         ? pending && new Date(pending.expires_at) < new Date()

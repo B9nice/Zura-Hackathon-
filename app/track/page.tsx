@@ -8,6 +8,7 @@ type Result = {
   exists: boolean;
   chain?: { chain_code: string; item_description: string; origin_location: string; destination_location: string; status: string; current_custodian: string; is_flagged: boolean; created_at: string; completed_at: string | null };
   missing?: boolean; missingReason?: string | null;
+  details?: { receiver_name: string | null; receiver_phone: string; transporter_name: string | null; transporter_phone: string; vehicle_details: string | null };
   pendingHandover?: { to_phone: string; expires_at: string } | null;
   timeline?: { sequence: number; event_type: string; confirmation_status: string; from_phone: string; to_phone: string; created_at: string }[];
 };
@@ -65,6 +66,9 @@ function TrackInner() {
           <p>Status: <strong>{result.chain.status === "completed" ? "Delivered ✅" : "In transit"}</strong>
             {result.chain.is_flagged ? " · ⚠️ Flagged" : ""}</p>
           <p>Current custodian: <strong>{result.chain.current_custodian}</strong></p>
+          {result.details?.receiver_name && <p>Meant for: <strong>{result.details.receiver_name}</strong> ({result.details.receiver_phone})</p>}
+          {result.details?.transporter_name && <p>Transporter / rider: <strong>{result.details.transporter_name}</strong> ({result.details.transporter_phone})</p>}
+          {result.details?.vehicle_details && <p>Vehicle: <strong>{result.details.vehicle_details}</strong></p>}
           {result.pendingHandover && <p>Awaiting confirmation from {result.pendingHandover.to_phone} (expires {new Date(result.pendingHandover.expires_at).toLocaleString()}).</p>}
           <div className="secret-divider">journey</div>
           {(result.timeline ?? []).map((e) => (
