@@ -509,3 +509,18 @@ p, li { font-size: 0.92rem; }
 h1 { font-size: clamp(1.7rem, 4vw, 2.5rem) !important; }
 h2 { font-size: clamp(1.2rem, 2.6vw, 1.65rem) !important; }
 .hero-lede { font-size: 1rem; }
+
+/* Header fits on phones: dashboard button always visible */
+@media (max-width: 640px) {
+  .site-header-inner { padding: 10px 14px; gap: 10px; }
+  .logo-tagline { display: none; }
+  .logo-text { font-size: 1.15rem; }
+  .logo-mark { width: 28px; height: 34px; }
+  .logo-mark svg { width: 26px; height: 32px; }
+  .site-nav { gap: 12px; flex-shrink: 0; }
+  .site-nav a { font-size: 0.85rem; white-space: nowrap; }
+  .site-nav .btn-small { padding: 7px 11px; font-size: 0.82rem; }
+}
+@media (max-width: 420px) {
+  .site-nav a[href="/verify"] { display: none; }
+}
