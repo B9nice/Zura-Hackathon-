@@ -1,0 +1,17 @@
+import type { Metadata } from "next";
+import type { ReactNode } from "react";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "CHAINTRACE — WhatsApp-Powered Chain of Custody",
+  description:
+    "Register physical items, record verified handovers over WhatsApp, and prove custody history with hash-linked, append-only records and QR verification.",
+};
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <body>{children}</body>
+    </html>
+  );
+}

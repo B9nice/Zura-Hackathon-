@@ -1,0 +1,121 @@
+"use client";
+
+import Link from "next/link";
+import { useState, type FormEvent } from "react";
+import Shell from "@/components/Shell";
+import { ErrorNotice, PageHeader, StatusPill } from "@/components/ui";
+import { apiJson } from "@/lib/supabase-browser";
+import type { Chain } from "@/lib/types";
+
+export default function RegisterPage() {
+  const [item, setItem] = useState("");
+  const [origin, setOrigin] = useState("");
+  const [destination, setDestination] = useState("");
+  const [senderPhone, setSenderPhone] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [created, setCreated] = useState<Chain | null>(null);
+
+  async function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    setCreated(null);
+    try {
+      const result = await apiJson<{ chain: Chain }>("/api/chains", {
+        method: "POST",
+        body: JSON.stringify({ item, origin, destination, senderPhone }),
+      });
+      setCreated(result.chain);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not register the item.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const verifyUrl = created
+    ? `${typeof window !== "undefined" ? window.location.origin : ""}/verify/${created.chain_code}`
+    : "";
+
+  return (
+    <Shell>
+      <PageHeader
+        eyebrow="New chain"
+        title="Register an item"
+        description="Create a custody chain and issue its unique code and QR verification label. The sender starts as the current custodian."
+      />
+
+      {error && <ErrorNotice message={error} />}
+
+      <div className="detail-grid">
+        <form className="card" onSubmit={onSubmit}>
+          <div className="form-grid">
+            <div className="field full">
+              <label htmlFor="item">Item description</label>
+              <input id="item" required maxLength={200} value={item} onChange={(e) => setItem(e.target.value)} placeholder="e.g. Dell XPS 15 laptop, serial ending 4821" />
+            </div>
+            <div className="field">
+              <label htmlFor="origin">Origin</label>
+              <input id="origin" required maxLength={120} value={origin} onChange={(e) => setOrigin(e.target.value)} placeholder="Lagos" />
+            </div>
+            <div className="field">
+              <label htmlFor="destination">Destination</label>
+              <input id="destination" required maxLength={120} value={destination} onChange={(e) => setDestination(e.target.value)} placeholder="Abuja" />
+            </div>
+            <div className="field full">
+              <label htmlFor="sender">Sender WhatsApp number</label>
+              <input id="sender" required value={senderPhone} onChange={(e) => setSenderPhone(e.target.value)} placeholder="+2349021656019" inputMode="tel" />
+              <span className="hint">International format preferred. Nigerian local format (0902…) is also accepted and normalised.</span>
+            </div>
+          </div>
+          <div className="inline-actions">
+            <button className="btn btn-primary" type="submit" disabled={busy}>
+              {busy ? "Creating chain…" : "Create chain & issue code"}
+            </button>
+          </div>
+          <p className="muted small" style={{ marginTop: 16 }}>
+            Prefer WhatsApp? The same chain can be created by sending{" "}
+            <code>NEW CHAIN: {item || "Laptop"} FROM {origin || "Lagos"} TO {destination || "Abuja"}</code>{" "}
+            once the Twilio webhook is connected — or rehearse it now in the{" "}
+            <Link href="/simulator">simulator</Link>.
+          </p>
+        </form>
+
+        <section className="card qr-box" aria-live="polite">
+          {created ? (
+            <>
+              <p className="eyebrow">Chain created</p>
+              <div className="chain-code" style={{ fontSize: "1.7rem" }}>{created.chain_code}</div>
+              <p className="muted" style={{ margin: "8px 0 18px" }}>
+                {created.item_description} · {created.origin_location} → {created.destination_location}
+              </p>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/api/qr/${created.chain_code}`} alt={`QR code linking to public verification for ${created.chain_code}`} />
+              <p className="muted small" style={{ marginTop: 14 }}>
+                Print or attach this QR label to the item. Scanning opens the public verification page.
+              </p>
+              <div style={{ marginTop: 12 }}>
+                <StatusPill status={created.status} flagged={created.is_flagged} />
+              </div>
+              <div className="inline-actions" style={{ justifyContent: "center" }}>
+                <Link className="btn btn-primary btn-small" href={`/chains/${created.chain_code}`}>Open chain details</Link>
+                <a className="btn btn-secondary btn-small" href={verifyUrl} target="_blank" rel="noreferrer">Public verify page</a>
+                <a className="btn btn-ghost btn-small" href={`/api/qr/${created.chain_code}`} download>Download QR</a>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="empty-icon" aria-hidden="true">▦</div>
+              <h2>Your QR label appears here</h2>
+              <p className="muted" style={{ marginTop: 10 }}>
+                After registration you will get the chain code, a downloadable QR code, and the
+                public verification link for judges, receivers and auditors.
+              </p>
+            </>
+          )}
+        </section>
+      </div>
+    </Shell>
+  );
+}
