@@ -253,6 +253,24 @@ export default function LandingPage() {
         </section>
 
 
+
+        <section className="wrap section" id="track">
+          <div className="section-head">
+            <p className="eyebrow">Track by chain ID</p>
+            <h2>Trace goods. Know when one goes missing. 🔎</h2>
+            <p>
+              Government relief goods, exam packs, files — search any chain ID to see
+              where it is, who has it, and whether a handover was never confirmed.
+              If one item goes missing, Prova shows exactly where the chain broke.
+            </p>
+          </div>
+          <form action="/track" method="get" className="hero-actions">
+            <input name="code" placeholder="Enter chain ID e.g. BS-6053-FH" aria-label="Chain ID"
+              style={{ padding: "12px 16px", borderRadius: 12, border: "1px solid var(--line-strong)", background: "rgba(255,255,255,0.04)", color: "var(--text)", minWidth: 240, textTransform: "uppercase" }} />
+            <button className="btn btn-primary" type="submit">Trace chain</button>
+          </form>
+        </section>
+
         <section className="wrap section" id="secret">
           <div className="section-head">
             <p className="eyebrow">Prova Secret QR</p>
