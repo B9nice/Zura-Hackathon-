@@ -107,7 +107,7 @@ export default function DashboardPage() {
             </section>
 
             <section className="card">
-              <h2>Recent activity</h2>
+              <h2>🔔 Notifications &amp; alerts</h2>
               <p className="muted small" style={{ marginBottom: 16 }}>From the append-only audit trail.</p>
               {data.recentActivity.length === 0 ? (
                 <p className="muted">No activity recorded yet.</p>

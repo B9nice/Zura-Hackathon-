@@ -261,7 +261,7 @@ export default function LandingPage() {
             <p>
               Government relief goods, exam packs, files — search any chain ID to see
               where it is, who has it, and whether a handover was never confirmed.
-              If one item goes missing, Prova shows exactly where the chain broke.
+              If one item goes missing, Prova shows exactly where the chain broke. No account needed to track, verify, scan or open a Secret QR — only dashboard admins log in.
             </p>
           </div>
           <form action="/track" method="get" className="hero-actions">
