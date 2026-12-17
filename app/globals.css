@@ -492,3 +492,13 @@ input, textarea, select { font-size: 0.95rem; }
 .secret-qr { text-align: center; display: grid; gap: 10px; justify-items: center; padding-top: 6px; }
 .secret-qr img { width: 180px; max-width: 60vw; background: #fff; border-radius: 16px; padding: 10px; }
 .secret-error { background: rgba(255,107,122,0.1); border: 1px solid rgba(255,107,122,0.4); color: #ffb3bb; border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; }
+
+/* Mobile fit: no sideways expansion/zoom */
+html, body { max-width: 100%; overflow-x: clip; }
+img, video, svg { max-width: 100%; }
+@media (max-width: 640px) {
+  .wrap, .container { padding-left: 16px; padding-right: 16px; }
+  .content { padding: 28px 16px 64px; }
+  .site-nav { gap: 10px; }
+  .hero { padding: 44px 0 36px; }
+}
