@@ -212,6 +212,9 @@ export default function SecretPage() {
             // eslint-disable-next-line @next/next/no-img-element
             <img src={revealedUrl} alt={payload.name ?? "Secret image"} style={{ maxWidth: "100%", borderRadius: 16 }} />
           )}
+          {revealedUrl && payload.type?.startsWith("video/") && (
+            <video src={revealedUrl} controls playsInline style={{ maxWidth: "100%", borderRadius: 16 }} />
+          )}
           {revealedUrl && (
             <a className="btn btn-primary" href={revealedUrl} download={payload.name ?? "prova-secret"}>
               Download {payload.name ?? "file"}
