@@ -31,6 +31,7 @@ export const env = {
   appUrl: (process.env.NEXT_PUBLIC_APP_URL ?? "").replace(/\/$/, ""),
   // Server-only secret authorising cron calls to POST /api/whatsapp/poll.
   cronSecret: process.env.CRON_SECRET ?? "",
+  twilioContentSid: process.env.TWILIO_CONTENT_SID ?? "",
 };
 
 export function isPlaceholder(value: string): boolean {

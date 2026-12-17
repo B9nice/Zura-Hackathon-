@@ -129,7 +129,34 @@ export async function sendWhatsApp(toPhone: string, body: string): Promise<SendR
 
   const payload = (await response.json().catch(() => ({}))) as { sid?: string; message?: string };
   if (!response.ok) {
-    return { sent: false, reason: payload.message || `Twilio returned HTTP ${response.status}.` };
+    const reason = payload.message || `Twilio returned HTTP ${response.status}.`;
+    // Twilio trial WhatsApp senders only allow pre-approved template messages
+    // (error: "ContentSid Required"). If a template is configured, retry with
+    // it, passing the full reply as variable {{1}}.
+    if (/contentsid/i.test(reason) && env.twilioContentSid) {
+      const retry = await fetch(
+        `https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(env.twilioAccountSid)}/Messages.json`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Basic ${Buffer.from(`${env.twilioAccountSid}:${env.twilioAuthToken}`).toString("base64")}`,
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+          body: new URLSearchParams({
+            From: from,
+            To: `whatsapp:${to}`,
+            ContentSid: env.twilioContentSid,
+            ContentVariables: JSON.stringify({ "1": body.slice(0, 900) }),
+          }),
+        },
+      );
+      const retryPayload = (await retry.json().catch(() => ({}))) as { sid?: string; message?: string };
+      if (!retry.ok) {
+        return { sent: false, reason: retryPayload.message || `Twilio template send returned HTTP ${retry.status}.` };
+      }
+      return { sent: true, sid: retryPayload.sid };
+    }
+    return { sent: false, reason };
   }
   return { sent: true, sid: payload.sid };
 }
