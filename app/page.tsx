@@ -252,6 +252,22 @@ export default function LandingPage() {
           </div>
         </section>
 
+
+        <section className="wrap section" id="secret">
+          <div className="section-head">
+            <p className="eyebrow">Prova Secret QR</p>
+            <h2>Send a secret as a QR code. 🔐</h2>
+            <p>
+              Type a secret text or attach an image, video or file. Prova locks it
+              (encrypts it) on your phone and turns it into a QR code. The receiver
+              scans it, enters the PIN, and sees your secret — nobody else can read it.
+            </p>
+          </div>
+          <div className="hero-actions">
+            <Link className="btn btn-primary" href="/secret">Create a secret QR</Link>
+          </div>
+        </section>
+
         <section className="wrap">
           <div className="cta-band">
             <h2>Seal your next exam pack with a chain of custody.</h2>
