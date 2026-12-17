@@ -1,44 +1,40 @@
 import Link from "next/link";
 import { Logo } from "@/components/ui";
 
-const problems = [
-  {
-    icon: "?",
-    title: "Who has it right now?",
-    text: "Items pass through senders, couriers, agents and receivers. When something goes missing, nobody can prove where custody broke.",
-  },
-  {
-    icon: "⇄",
-    title: "Handovers go unrecorded",
-    text: "Verbal handovers and chat screenshots are easy to dispute, edit or lose. There is no single trusted record of who accepted what, and when.",
-  },
-  {
-    icon: "⚠",
-    title: "Tampering is invisible",
-    text: "Delivery status says “delivered”. It does not show whether the record was altered, a transfer was unauthorized, or a confirmation was duplicated.",
-  },
+const trustPoints = [
+  ["QR-sealed documents", "Every exam pack or document gets a unique chain code and QR label."],
+  ["Scan monitoring", "Each QR verification is recorded in the audit trail with time and result."],
+  ["Tamper-evident record", "Hash-linked, append-only history exposes altered records immediately."],
+  ["WhatsApp handovers", "Staff confirm custody from their own phones — no new app to learn."],
+];
+
+const schoolFlow = [
+  ["1 · Seal", "The exams office registers the question pack and receives a chain code plus QR label for the sealed envelope."],
+  ["2 · Hand over", "Each transfer — exams office to invigilator, invigilator to hall supervisor — is started on WhatsApp and only completes when the receiver confirms."],
+  ["3 · Scan", "Anyone authorised scans the QR code to verify the pack is genuine, active and in the right hands. Every scan is logged."],
+  ["4 · Detect", "Wrong confirmer, duplicate confirmation, expired handover or an altered record raises a flag on the dashboard instantly."],
 ];
 
 const innovations = [
   {
     icon: "✉",
     title: "WhatsApp-native custody",
-    text: "No new app for couriers or receivers. Create chains, hand over, confirm and verify with simple WhatsApp commands through Twilio.",
+    text: "No new app for staff, couriers or receivers. Create chains, hand over, confirm and verify with simple WhatsApp commands through Twilio.",
+  },
+  {
+    icon: "▦",
+    title: "QR verification for anyone",
+    text: "Each chain gets a QR code opening a public verification page: document, route, custodian, timeline and integrity result, with phone numbers masked.",
+  },
+  {
+    icon: "◉",
+    title: "Scan & activity monitoring",
+    text: "Verification scans, unauthorized transfers, wrong confirmers and duplicate confirmations are recorded and flagged in the audit trail.",
   },
   {
     icon: "⛓",
     title: "Hash-linked event history",
     text: "Every custody event is SHA-256 hash-linked to the previous one and stored append-only. Altering history breaks the chain — and verification shows it.",
-  },
-  {
-    icon: "▦",
-    title: "QR verification for anyone",
-    text: "Each chain gets a QR code opening a public verification page: status, route, timeline and integrity result, with phone numbers masked.",
-  },
-  {
-    icon: "◉",
-    title: "Suspicious-activity flags",
-    text: "Unauthorized transfers, wrong confirmers, duplicate confirmations and expired handovers are flagged automatically and written to the audit trail.",
   },
   {
     icon: "✓",
@@ -48,16 +44,16 @@ const innovations = [
   {
     icon: "▤",
     title: "Evidence & audit trail",
-    text: "Attach photos and documents to a chain, and review every creation, transfer, confirmation and verification attempt in one audit history.",
+    text: "Attach photos and documents to a chain, and review every creation, transfer, confirmation and scan in one audit history.",
   },
 ];
 
 const useCases = [
+  ["Schools & exam bodies", "Seal exam questions and result documents, monitor every scan, and prove who held them at each step."],
   ["Logistics & courier firms", "Prove exactly which agent held a parcel at every step between cities."],
   ["Medical & lab supplies", "Maintain a defensible custody record for samples, reagents and equipment."],
   ["Legal & financial documents", "Show who released and received sensitive files, with timestamps."],
   ["Equipment & asset lending", "Track laptops, tools and instruments as they move between teams."],
-  ["E-commerce deliveries", "Replace “the rider said so” with receiver-confirmed delivery."],
   ["NGOs & aid distribution", "Demonstrate accountable handover of relief items to field partners."],
 ];
 
@@ -70,9 +66,10 @@ export default function LandingPage() {
             <Logo />
           </Link>
           <nav className="site-nav" aria-label="Site">
-            <a className="hide-mobile" href="#problem">Problem</a>
+            <a className="hide-mobile" href="#schools">For schools</a>
             <a className="hide-mobile" href="#how">How it works</a>
             <a className="hide-mobile" href="#security">Security</a>
+            <a className="hide-mobile" href="#applications">Applications</a>
             <Link href="/verify">Verify a chain</Link>
             <Link className="btn btn-primary btn-small" href="/dashboard">Open dashboard</Link>
           </nav>
@@ -82,89 +79,101 @@ export default function LandingPage() {
       <main>
         <section className="wrap hero">
           <div>
-            <p className="eyebrow">WhatsApp-powered chain of custody</p>
+            <p className="eyebrow">Secure document &amp; asset custody</p>
             <h1>
-              Every handover, <span className="accent">proven.</span>
+              Exam questions, sealed. <span className="accent">Every scan, monitored.</span>
             </h1>
             <p className="hero-lede">
-              CHAINTRACE registers physical items, records receiver-confirmed handovers over
-              WhatsApp, and seals the history in a hash-linked, append-only record anyone can
-              verify by QR code.
+              CHAINTRACE lets schools and organisations send exam questions and sensitive
+              documents under a QR-sealed chain of custody. Each handover is confirmed on
+              WhatsApp, each QR scan is recorded, and any tampering with the record is
+              exposed by a hash-linked history.
             </p>
             <div className="hero-actions">
-              <Link className="btn btn-primary" href="/register">Register an item</Link>
+              <Link className="btn btn-primary" href="/register">Register a document</Link>
               <Link className="btn btn-secondary" href="/verify">Verify a chain code</Link>
             </div>
             <div className="hero-points">
-              <span>No app for couriers</span>
-              <span>Receiver-confirmed custody</span>
+              <span>QR-sealed exam packs</span>
+              <span>Scan monitoring</span>
               <span>Tamper-evident history</span>
             </div>
           </div>
 
-          <div className="hero-panel" aria-label="Illustrative custody timeline">
+          <div className="hero-panel" aria-label="Illustrative exam document custody timeline">
             <div className="hero-panel-head">
               <div>
-                <div className="chain-code">ZR-4829-XK</div>
-                <span className="muted small">Illustrative flow — laptop, Lagos to Abuja</span>
+                <div className="chain-code">EX-7314-QP</div>
+                <span className="muted small">Illustrative flow — WAEC-style question pack, Exams Office to Hall B</span>
               </div>
-              <span className="pill pill-active">Active · in transit</span>
+              <span className="pill pill-active">Sealed · in custody</span>
             </div>
             <div className="route-line">
-              <strong>Lagos</strong>
+              <strong>Exams Office</strong>
               <span className="track" />
-              <strong>Abuja</strong>
+              <strong>Hall B</strong>
             </div>
             <ol className="timeline-mini">
               <li>
                 <div>
-                  <strong>Chain created by sender</strong>
-                  <span>Registered over WhatsApp · code issued</span>
+                  <strong>Question pack sealed &amp; registered</strong>
+                  <span>Chain code and QR label issued</span>
                   <div className="hash-chip">hash 9f2c…a41b · prev 0000…0000</div>
                 </div>
               </li>
               <li>
                 <div>
-                  <strong>Handover initiated to delivery agent</strong>
-                  <span>Custody pending — sender still accountable</span>
+                  <strong>Handover to chief invigilator</strong>
+                  <span>Confirmed from the invigilator&apos;s own number</span>
                   <div className="hash-chip">hash 51de…77c0 · prev 9f2c…a41b</div>
                 </div>
               </li>
               <li>
                 <div>
-                  <strong>Agent confirmed receipt</strong>
-                  <span>Confirmed from the agent&apos;s own number</span>
-                  <div className="hash-chip">hash b807…3e9d · prev 51de…77c0</div>
+                  <strong>QR scanned at Hall B entrance</strong>
+                  <span>Scan recorded · integrity valid · no warnings</span>
+                  <div className="hash-chip">scan logged in audit trail</div>
                 </div>
               </li>
               <li>
                 <div>
-                  <strong>Awaiting final delivery confirmation</strong>
-                  <span>Receiving organisation confirms in Abuja</span>
-                  <div className="hash-chip">QR verification open to judges &amp; auditors</div>
+                  <strong>Awaiting final return confirmation</strong>
+                  <span>Pack returns to the Exams Office after the paper</span>
+                  <div className="hash-chip">any altered record breaks the hash chain</div>
                 </div>
               </li>
             </ol>
           </div>
         </section>
 
-        <section className="wrap section" id="problem">
+        <section className="wrap">
+          <div className="trust-strip">
+            {trustPoints.map(([title, text]) => (
+              <div className="trust-item" key={title}>
+                <strong>{title}</strong>
+                <span>{text}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="wrap section" id="schools">
           <div className="section-head">
-            <p className="eyebrow">The problem</p>
-            <h2>Delivery tracking tells you where. Custody tells you who.</h2>
+            <p className="eyebrow">Built for schools &amp; exam security</p>
+            <h2>From the exams office to the hall — with proof at every step.</h2>
             <p>
-              Valuable equipment, documents, medical supplies and deliveries pass through many
-              hands. Existing systems track status; they rarely establish a trustworthy record
-              of who released an item, who holds it now, and where the chain broke.
+              Exam leakage and document tampering thrive where handovers are verbal and
+              unrecorded. CHAINTRACE replaces trust-me with evidence: a sealed chain code,
+              receiver-confirmed handovers, monitored QR scans and automatic flags when
+              something looks wrong.
             </p>
           </div>
-          <div className="grid-3">
-            {problems.map((item) => (
-              <article className="card feature-card" key={item.title}>
-                <div className="feature-icon" aria-hidden="true">{item.icon}</div>
-                <h3>{item.title}</h3>
-                <p>{item.text}</p>
-              </article>
+          <div className="steps">
+            {schoolFlow.map(([title, text]) => (
+              <div className="step" key={title}>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </div>
             ))}
           </div>
         </section>
@@ -174,46 +183,28 @@ export default function LandingPage() {
             <p className="eyebrow">How it works</p>
             <h2>Four WhatsApp messages. One unbroken record.</h2>
           </div>
-          <div className="steps">
-            <div className="step">
-              <h3>Register</h3>
-              <p>Send <code>NEW CHAIN: Laptop FROM Lagos TO Abuja</code>. CHAINTRACE issues a unique code and QR label.</p>
-            </div>
-            <div className="step">
-              <h3>Hand over</h3>
-              <p>The current custodian sends <code>HANDOVER: CODE TO +234…</code>. Custody stays put until the receiver acts.</p>
-            </div>
-            <div className="step">
-              <h3>Confirm</h3>
-              <p>The receiver replies <code>CONFIRM: CODE</code> from their own number. Only then does custody change.</p>
-            </div>
-            <div className="step">
-              <h3>Verify</h3>
-              <p>Anyone can send <code>VERIFY: CODE</code> or scan the QR code to check status, warnings and record integrity.</p>
-            </div>
-          </div>
-
-          <div className="grid-2" style={{ marginTop: 44 }}>
+          <div className="grid-2">
             <div className="command-card">
               <header>
                 <span>WhatsApp commands</span>
                 <span>via Twilio</span>
               </header>
               <div className="command-list">
-                <div><code>NEW CHAIN: Laptop FROM Lagos TO Abuja</code><span>Create a chain and receive its code</span></div>
-                <div><code>STATUS: ZR-4829-XK</code><span>Item, route, custodian and latest verified handover</span></div>
-                <div><code>HANDOVER: ZR-4829-XK TO +2348012345678</code><span>Start a pending handover (add FINAL for delivery)</span></div>
-                <div><code>CONFIRM: ZR-4829-XK</code><span>Receiver accepts custody</span></div>
-                <div><code>VERIFY: ZR-4829-XK</code><span>Existence, status, warnings and integrity</span></div>
+                <div><code>NEW CHAIN: Exam Questions FROM Exams Office TO Hall B</code><span>Create a chain and receive its code</span></div>
+                <div><code>STATUS: EX-7314-QP</code><span>Document, route, custodian and latest verified handover</span></div>
+                <div><code>HANDOVER: EX-7314-QP TO +2348012345678</code><span>Start a pending handover (add FINAL for delivery)</span></div>
+                <div><code>CONFIRM: EX-7314-QP</code><span>Receiver accepts custody</span></div>
+                <div><code>VERIFY: EX-7314-QP</code><span>Existence, status, warnings and integrity</span></div>
               </div>
             </div>
             <div className="card">
               <p className="eyebrow">The dashboard</p>
-              <h3>Operations see everything. Couriers need nothing new.</h3>
+              <h3>Administrators see everything. Staff need nothing new.</h3>
               <p className="muted" style={{ marginTop: 10 }}>
-                Administrators manage chains, handovers, evidence, flags and audit history in a
-                secure web dashboard, while senders, agents and receivers interact entirely
-                through WhatsApp — the tool already in their pocket.
+                The exams office manages chains, handovers, evidence, flags, scan activity
+                and audit history in a secure web dashboard, while invigilators, couriers
+                and receivers interact entirely through WhatsApp — the tool already in
+                their pocket.
               </p>
               <div className="inline-actions">
                 <Link className="btn btn-primary" href="/dashboard">Open the dashboard</Link>
@@ -231,7 +222,7 @@ export default function LandingPage() {
               Append-only events, database triggers that reject edits, Row Level Security,
               Twilio signature validation and an admin allowlist protect the record at every
               layer. Honestly stated: a hash proves the digital record is unaltered — it does
-              not by itself prove the physical item is authentic.
+              not by itself prove the physical document is authentic.
             </p>
           </div>
           <div className="grid-3">
@@ -245,7 +236,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section className="wrap section">
+        <section className="wrap section" id="applications">
           <div className="section-head">
             <p className="eyebrow">Real-world applications</p>
             <h2>Wherever accountability changes hands.</h2>
@@ -262,13 +253,13 @@ export default function LandingPage() {
 
         <section className="wrap">
           <div className="cta-band">
-            <h2>Start your first chain of custody.</h2>
+            <h2>Seal your next exam pack with a chain of custody.</h2>
             <p>
-              Register an item in the dashboard, or send the NEW CHAIN command on WhatsApp.
-              Then hand it over — and let the record speak for itself.
+              Register a document in the dashboard, or send the NEW CHAIN command on
+              WhatsApp. Then hand it over — and let the record speak for itself.
             </p>
             <div className="hero-actions" style={{ justifyContent: "center" }}>
-              <Link className="btn btn-primary" href="/register">Register an item</Link>
+              <Link className="btn btn-primary" href="/register">Register a document</Link>
               <Link className="btn btn-secondary" href="/verify">Verify a chain</Link>
             </div>
           </div>

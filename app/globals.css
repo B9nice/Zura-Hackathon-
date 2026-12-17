@@ -384,3 +384,34 @@ pre.code-block {
   .bubble { max-width: 94%; }
   .auth-card { padding: 28px 22px; }
 }
+
+/* Professional landing polish */
+.trust-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+.trust-item {
+  background: rgba(10, 15, 12, 0.72);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.trust-item strong { color: var(--teal-soft); font-size: 15px; letter-spacing: 0.01em; }
+.trust-item span { color: var(--muted); font-size: 14px; line-height: 1.55; }
+@media (max-width: 900px) {
+  .trust-strip { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 540px) {
+  .trust-strip { grid-template-columns: 1fr; }
+}
+.feature-card { transition: border-color 0.2s ease, transform 0.2s ease; }
+.feature-card:hover { border-color: rgba(0, 224, 101, 0.45); transform: translateY(-2px); }
+.section-head h2 { letter-spacing: -0.02em; }
+.hero h1 { letter-spacing: -0.03em; }
