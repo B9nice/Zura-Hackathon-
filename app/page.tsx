@@ -70,6 +70,7 @@ export default function LandingPage() {
             <a className="hide-mobile" href="#how">How it works</a>
             <a className="hide-mobile" href="#security">Security</a>
             <a className="hide-mobile" href="#applications">Applications</a>
+            <Link href="/secret">Secret QR</Link>
             <Link href="/verify">Verify a chain</Link>
             <Link className="btn btn-primary btn-small" href="/dashboard">Open dashboard</Link>
           </nav>
