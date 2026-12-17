@@ -43,6 +43,7 @@ type Payload = {
   iv: string;
   key?: string; // only when no PIN
   data?: string; // ciphertext for text
+  msg?: string; // encrypted secret message sent together with files
   url?: string; // ciphertext download for file
   files?: { name: string; type: string; url: string; iv: string }[];
 };
@@ -110,6 +111,12 @@ export default function SecretPage() {
           base.files.push({ name: f.name, type: f.type, url: out.url, iv: b64url(fiv) });
         }
         base.url = base.files[0].url;
+        if (text.trim()) {
+          const mc = new Uint8Array(await crypto.subtle.encrypt(
+            { name: "AES-GCM", iv: iv as BufferSource }, key, new TextEncoder().encode(text),
+          ));
+          base.msg = b64url(mc);
+        }
       } else {
         if (!text.trim()) throw new Error("Type your secret text, or choose files.");
         if (text.length > 900) throw new Error("Secret text is too long for one QR code (max about 900 characters). Send it as a file instead.");
@@ -148,6 +155,12 @@ export default function SecretPage() {
           out.push({ name: f.name, type: f.type, url: URL.createObjectURL(new Blob([plain], { type: f.type || "application/octet-stream" })) });
         }
         setRevealedFiles(out);
+        if (payload.msg) {
+          const mp = await crypto.subtle.decrypt(
+            { name: "AES-GCM", iv: iv as BufferSource }, key, fromB64url(payload.msg) as BufferSource,
+          );
+          setRevealed(new TextDecoder().decode(mp));
+        }
       } else {
         let cipher: Uint8Array;
         const singleIv = payload.files?.[0] ? fromB64url(payload.files[0].iv) : iv;
@@ -164,6 +177,12 @@ export default function SecretPage() {
         if (payload.kind === "file") {
           const blob = new Blob([plain], { type: payload.type || "application/octet-stream" });
           setRevealedUrl(URL.createObjectURL(blob));
+          if (payload.msg) {
+            const mp = await crypto.subtle.decrypt(
+              { name: "AES-GCM", iv: iv as BufferSource }, key, fromB64url(payload.msg) as BufferSource,
+            );
+            setRevealed(new TextDecoder().decode(mp));
+          }
         } else {
           setRevealed(new TextDecoder().decode(plain));
         }
@@ -230,11 +249,11 @@ export default function SecretPage() {
             </button>
           )}
           {revealed && (
-            <div className="card" style={{ padding: 18, whiteSpace: "pre-wrap" }}>{revealed}</div>
+            <div className="card" style={{ padding: 18 }}><div className="eyebrow">Secret message</div><div style={{ whiteSpace: "pre-wrap" }}>{revealed}</div></div>
           )}
           {revealedUrl && payload.type?.startsWith("image/") && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={revealedUrl} alt={payload.name ?? "Secret image"} style={{ maxWidth: "100%", borderRadius: 16 }} />
+            <img src={revealedUrl} alt={payload.name ?? "Secret image"} style={{ maxWidth: "100%", maxHeight: "55vh", objectFit: "contain", borderRadius: 16, margin: "0 auto" }} />
           )}
           {revealedUrl && payload.type?.startsWith("video/") && (
             <video src={revealedUrl} controls playsInline style={{ maxWidth: "100%", borderRadius: 16 }} />
@@ -248,10 +267,10 @@ export default function SecretPage() {
             <div key={f.name} style={{ display: "grid", gap: 8 }}>
               {f.type.startsWith("image/") && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={f.url} alt={f.name} style={{ maxWidth: "100%", borderRadius: 16 }} />
+                <img src={f.url} alt={f.name} style={{ maxWidth: "100%", maxHeight: "55vh", objectFit: "contain", borderRadius: 16, margin: "0 auto" }} />
               )}
               {f.type.startsWith("video/") && (
-                <video src={f.url} controls playsInline style={{ maxWidth: "100%", borderRadius: 16 }} />
+                <video src={f.url} controls playsInline style={{ maxWidth: "100%", maxHeight: "55vh", borderRadius: 16, margin: "0 auto" }} />
               )}
               <a className="btn btn-secondary" href={f.url} download={f.name}>Download {f.name}</a>
             </div>
