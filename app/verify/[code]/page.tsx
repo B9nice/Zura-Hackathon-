@@ -70,7 +70,7 @@ export default function PublicVerifyPage({ params }: { params: Promise<{ code: s
     <>
       <header className="site-header">
         <div className="site-header-inner">
-          <Link href="/" aria-label="CHAINTRACE home"><Logo /></Link>
+          <Link href="/" aria-label="Prova home"><Logo /></Link>
           <nav className="site-nav" aria-label="Site">
             <Link href="/verify">Verify another code</Link>
             <Link className="btn btn-primary btn-small" href="/dashboard">Dashboard</Link>

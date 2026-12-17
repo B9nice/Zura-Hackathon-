@@ -125,7 +125,7 @@ export default function SettingsPage() {
                 <p>• Secret keys live only in Vercel environment variables and server code — never in the browser or this repository.</p>
                 <p>• Custody events and audit logs are append-only, enforced by database triggers as well as application logic.</p>
                 <p>• Row Level Security denies direct browser access to chain data; the server enforces the admin allowlist on every API route.</p>
-                <p>• Hash verification proves digital record integrity, not physical item authenticity. Pair CHAINTRACE with seals, serial numbers and evidence photos.</p>
+                <p>• Hash verification proves digital record integrity, not physical item authenticity. Pair Prova with seals, serial numbers and evidence photos.</p>
               </div>
             </section>
 

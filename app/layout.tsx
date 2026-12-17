@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "CHAINTRACE — WhatsApp-Powered Chain of Custody",
+  title: "Prova — Proof, not promises | WhatsApp Chain of Custody",
   description:
     "Register physical items, record verified handovers over WhatsApp, and prove custody history with hash-linked, append-only records and QR verification.",
 };

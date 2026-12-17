@@ -62,7 +62,7 @@ export default function LandingPage() {
     <>
       <header className="site-header">
         <div className="site-header-inner">
-          <Link href="/" aria-label="CHAINTRACE home">
+          <Link href="/" aria-label="Prova home">
             <Logo />
           </Link>
           <nav className="site-nav" aria-label="Site">
@@ -84,7 +84,7 @@ export default function LandingPage() {
               Exam questions, sealed. <span className="accent">Every scan, monitored.</span>
             </h1>
             <p className="hero-lede">
-              CHAINTRACE lets schools and organisations send exam questions and sensitive
+              Prova lets schools and organisations send exam questions and sensitive
               documents under a QR-sealed chain of custody. Each handover is confirmed on
               WhatsApp, each QR scan is recorded, and any tampering with the record is
               exposed by a hash-linked history.
@@ -163,7 +163,7 @@ export default function LandingPage() {
             <h2>From the exams office to the hall — with proof at every step.</h2>
             <p>
               Exam leakage and document tampering thrive where handovers are verbal and
-              unrecorded. CHAINTRACE replaces trust-me with evidence: a sealed chain code,
+              unrecorded. Prova replaces trust-me with evidence: a sealed chain code,
               receiver-confirmed handovers, monitored QR scans and automatic flags when
               something looks wrong.
             </p>
@@ -269,7 +269,7 @@ export default function LandingPage() {
       <footer className="site-footer">
         <div className="wrap">
           <Logo />
-          <span>CHAINTRACE — digital record integrity for physical custody. Hash verification does not by itself prove physical authenticity.</span>
+          <span>Prova — digital record integrity for physical custody. Hash verification does not by itself prove physical authenticity.</span>
         </div>
       </footer>
     </>

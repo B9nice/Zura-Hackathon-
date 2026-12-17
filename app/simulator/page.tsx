@@ -28,7 +28,7 @@ export default function SimulatorPage() {
   const [messages, setMessages] = useState<Message[]>([
     {
       direction: "in",
-      from: "CHAINTRACE simulator",
+      from: "Prova simulator",
       text: "This simulator runs the exact command logic used by the Twilio WhatsApp webhook, against your real Supabase database. Messages here are simulated — nothing is sent through Twilio. Change the sender number to act as the sender, agent or receiver.",
     },
   ]);
@@ -57,7 +57,7 @@ export default function SimulatorPage() {
       if (result.chainCode) setLastCode(result.chainCode);
       setMessages((current) => [
         ...current,
-        { direction: "in", from: "CHAINTRACE", text: result.reply },
+        { direction: "in", from: "Prova", text: result.reply },
         ...(result.simulatedNotification
           ? [
               {
@@ -101,7 +101,7 @@ export default function SimulatorPage() {
                 {item.text}
               </div>
             ))}
-            {busy && <div className="bubble in"><span className="bubble-meta">CHAINTRACE</span>Processing…</div>}
+            {busy && <div className="bubble in"><span className="bubble-meta">Prova</span>Processing…</div>}
           </div>
 
           <form onSubmit={onSubmit} className="stack" style={{ gap: 12 }}>

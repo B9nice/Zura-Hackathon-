@@ -146,7 +146,7 @@ export async function sendWhatsApp(toPhone: string, body: string): Promise<SendR
             From: from,
             To: `whatsapp:${to}`,
             ContentSid: env.twilioContentSid,
-            ContentVariables: JSON.stringify({ "1": body.replace(/\s+/g, " ").slice(0, 300), "2": (body.match(/[A-Z]{2}-\d{4}-[A-Z]{2}/)?.[0] ?? "CHAINTRACE") }),
+            ContentVariables: JSON.stringify({ "1": body.replace(/\s+/g, " ").slice(0, 300), "2": (body.match(/[A-Z]{2}-\d{4}-[A-Z]{2}/)?.[0] ?? "Prova") }),
           }),
         },
       );

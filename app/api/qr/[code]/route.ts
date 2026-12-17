@@ -24,7 +24,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ code
     headers: {
       "Content-Type": "image/png",
       "Cache-Control": "public, max-age=86400",
-      "Content-Disposition": `inline; filename="chaintrace-${normalized}.png"`,
+      "Content-Disposition": `inline; filename="prova-${normalized}.png"`,
     },
   });
 }

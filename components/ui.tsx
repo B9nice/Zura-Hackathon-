@@ -4,23 +4,18 @@ import { statusLabel } from "@/lib/format";
 
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <span className="logo" aria-label="CHAINTRACE">
+    <span className="logo" aria-label="Prova — Proof, not promises">
       <span className="logo-mark" aria-hidden="true">
-        <svg viewBox="0 0 32 32" width="30" height="30" fill="none">
-          <rect x="2" y="2" width="28" height="28" rx="8" fill="url(#ct-grad)" />
-          <path d="M11 21.5a4.5 4.5 0 0 1 0-6.36l2.2-2.2a4.5 4.5 0 0 1 6.36 6.36l-1.1 1.1" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
-          <path d="M21 10.5a4.5 4.5 0 0 1 0 6.36l-2.2 2.2a4.5 4.5 0 0 1-6.36-6.36l1.1-1.1" stroke="#e9d5ff" strokeWidth="2.4" strokeLinecap="round" />
-          <defs>
-            <linearGradient id="ct-grad" x1="2" y1="2" x2="30" y2="30">
-              <stop stopColor="#4c1d95" />
-              <stop offset="1" stopColor="#a855f7" />
-            </linearGradient>
-          </defs>
+        <svg viewBox="0 0 40 48" width="30" height="36" fill="none">
+          <rect x="4" y="3" width="32" height="17" rx="8.5" stroke="#b6e61e" strokeWidth="6" />
+          <rect x="4" y="28" width="32" height="17" rx="8.5" stroke="#b6e61e" strokeWidth="6" />
+          <path d="M13 23.5l5 5 9-9" stroke="#ffffff" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </span>
       {!compact && (
         <span className="logo-text">
-          CHAIN<span>TRACE</span>
+          Prova
+          <small className="logo-tagline">Proof, not promises.</small>
         </span>
       )}
     </span>
@@ -66,7 +61,7 @@ export function SetupNotice({ message }: { message?: string }) {
         <strong>Setup required before live data can load.</strong>
         <p>
           {message ||
-            "CHAINTRACE never substitutes fake data for a real database. Connect Supabase and run the schema to continue."}
+            "Prova never substitutes fake data for a real database. Connect Supabase and run the schema to continue."}
         </p>
       </div>
       <Link className="btn btn-secondary" href="/settings">

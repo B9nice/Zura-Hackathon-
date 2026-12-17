@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export async function POST(request: Request) {
   if (!env.twilioAuthToken || /replace_me/i.test(env.twilioAuthToken)) {
     return new Response(
-      "CHAINTRACE webhook is not configured: TWILIO_AUTH_TOKEN is missing on the server.",
+      "Prova webhook is not configured: TWILIO_AUTH_TOKEN is missing on the server.",
       { status: 503 },
     );
   }
@@ -64,7 +64,7 @@ export async function POST(request: Request) {
   } catch (error) {
     console.error("WhatsApp webhook failed", error);
     return new Response(
-      twiml("CHAINTRACE: The service is not fully set up yet or hit an error. Please try again shortly."),
+      twiml("Prova: The service is not fully set up yet or hit an error. Please try again shortly."),
       { headers: { "Content-Type": "text/xml; charset=utf-8" } },
     );
   }
@@ -72,7 +72,7 @@ export async function POST(request: Request) {
 
 export async function GET() {
   return Response.json({
-    service: "CHAINTRACE WhatsApp webhook",
+    service: "Prova WhatsApp webhook",
     method: "POST form-encoded Twilio payloads to this URL.",
     twilioConfigured: getSetupStatus().twilioConfigured,
   });

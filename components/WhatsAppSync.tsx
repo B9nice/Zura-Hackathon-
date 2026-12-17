@@ -59,7 +59,7 @@ export default function WhatsAppSync({ compact = false }: { compact?: boolean })
         <>
           <h2>Sync WhatsApp inbox</h2>
           <p className="muted small" style={{ margin: "8px 0 16px" }}>
-            No-webhook fallback: CHAINTRACE polls Twilio for new inbound WhatsApp commands,
+            No-webhook fallback: Prova polls Twilio for new inbound WhatsApp commands,
             processes each message once, and replies automatically. Use the button during the
             demo, or enable auto-sync while this page is open.
           </p>

@@ -12,7 +12,7 @@ import { listInboundWhatsAppMessages, sendWhatsApp, whatsAppAddress, type Twilio
  * Some Twilio accounts cannot access sandbox webhook settings, so instead of
  * Twilio pushing messages to us, we periodically list recent inbound
  * messages to our WhatsApp sender via the Twilio REST API and run
- * CHAINTRACE commands through exactly the same engine as the webhook.
+ * Prova commands through exactly the same engine as the webhook.
  *
  * Dedupe / concurrency: each MessageSid is claimed by INSERTING a row into
  * processed_messages before any processing. The unique constraint on
@@ -32,17 +32,17 @@ export function classifyMessage(message: TwilioMessage, ourSender: string): Mess
     return { kind: "ignore", reason: `not inbound (${message.direction})` };
   }
   if (message.to.toLowerCase() !== ourAddress) {
-    return { kind: "ignore", reason: "not addressed to the CHAINTRACE sender" };
+    return { kind: "ignore", reason: "not addressed to the Prova sender" };
   }
   const senderPhone = normalizePhone(message.from);
   if (!senderPhone) return { kind: "ignore", reason: "unreadable sender number" };
   if (normalizePhone(ourSender) === senderPhone) {
-    return { kind: "ignore", reason: "sent by CHAINTRACE itself" };
+    return { kind: "ignore", reason: "sent by Prova itself" };
   }
   const body = message.body.trim();
   if (/^join\s+\S+/i.test(body)) return { kind: "ignore", reason: "sandbox join phrase" };
   if (parseCommand(body).type === "unknown") {
-    return { kind: "ignore", reason: "not a CHAINTRACE command" };
+    return { kind: "ignore", reason: "not a Prova command" };
   }
   return { kind: "command", senderPhone };
 }

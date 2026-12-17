@@ -52,7 +52,7 @@ function LoginForm() {
   return (
     <main className="auth-wrap">
       <section className="card auth-card">
-        <Link href="/" aria-label="CHAINTRACE home">
+        <Link href="/" aria-label="Prova home">
           <Logo />
         </Link>
         <h1>Admin sign in</h1>

@@ -25,7 +25,7 @@ function hasValidCronSecret(request: Request): boolean {
  * inbox" button) OR `Authorization: Bearer <CRON_SECRET>` (external cron,
  * e.g. cron-job.org, GitHub Actions, or Vercel Cron with a wrapper that
  * adds the header). Lists recent inbound Twilio messages to our sender,
- * processes CHAINTRACE commands once each (MessageSid dedupe), and replies
+ * processes Prova commands once each (MessageSid dedupe), and replies
  * via the Twilio Messages API.
  */
 export async function POST(request: Request) {

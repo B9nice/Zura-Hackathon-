@@ -14,7 +14,7 @@ export type ParsedCommand =
   | { type: "unknown"; raw: string };
 
 export const HELP_TEXT = [
-  "CHAINTRACE commands:",
+  "Prova commands:",
   "• NEW CHAIN: Laptop FROM Lagos TO Abuja",
   "• STATUS: ZR-4829-XK",
   "• HANDOVER: ZR-4829-XK TO +2348012345678",

@@ -1,4 +1,4 @@
-# CHAINTRACE
+# Prova
 
 **WhatsApp-powered chain of custody & physical asset verification.**
 
@@ -8,7 +8,7 @@ can verify by QR code.
 
 > **Honest scope note.** Hash verification proves the *digital record* has
 > not been altered since it was written. It does not by itself prove the
-> *physical item* is authentic. Pair CHAINTRACE with tamper-evident seals,
+> *physical item* is authentic. Pair Prova with tamper-evident seals,
 > serial numbers and evidence photos. This codebase is complete and builds
 > cleanly, but live Supabase/Twilio behaviour can only be claimed once your
 > real credentials are configured and the demo script below has been run
@@ -36,7 +36,7 @@ Commands reach the engine two ways, both running identical logic:
    with Twilio `X-Twilio-Signature` HMAC-SHA1 validation and TwiML replies.
 2. **Polling fallback (no webhook settings needed):**
    `POST /api/whatsapp/poll` lists recent inbound messages to your WhatsApp
-   sender via the Twilio REST API, processes CHAINTRACE commands once each
+   sender via the Twilio REST API, processes Prova commands once each
    (MessageSid dedupe in `processed_messages`), and replies via the Messages
    API. Trigger it from the dashboard **Sync WhatsApp inbox** button,
    optional 15-second auto-sync while the dashboard is open, or an external

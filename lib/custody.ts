@@ -320,7 +320,7 @@ export async function initiateHandover(input: {
     notification: {
       to,
       body:
-        `CHAINTRACE: You have been named the next custodian of "${chain.item_description}" (${chain.chain_code}), ` +
+        `Prova: You have been named the next custodian of "${chain.item_description}" (${chain.chain_code}), ` +
         `${chain.origin_location} → ${chain.destination_location}. Reply CONFIRM: ${chain.chain_code} to accept custody. ` +
         `This request expires in ${PENDING_HANDOVER_TTL_HOURS} hours.`,
     },
@@ -531,11 +531,11 @@ async function handleLogInput(input: {
   if (!code) {
     return {
       reply:
-        "CHAINTRACE: No LOG is in progress for your number. Start with LOG: ZR-4829-XK, then send your location coordinates and a photo.",
+        "Prova: No LOG is in progress for your number. Start with LOG: ZR-4829-XK, then send your location coordinates and a photo.",
     };
   }
   const chain = await getChainByCode(code);
-  if (!chain) return { reply: `CHAINTRACE: No chain found with code ${code.toUpperCase()}.` };
+  if (!chain) return { reply: `Prova: No chain found with code ${code.toUpperCase()}.` };
 
   const merged: PendingLog = {
     phone: fromPhone,
@@ -605,7 +605,7 @@ export async function processCommand(input: {
   longitude?: number | null;
 }): Promise<CommandResult> {
   const from = normalizePhone(input.fromPhone);
-  if (!from) return { reply: "CHAINTRACE: We could not read your phone number. Please try again." };
+  if (!from) return { reply: "Prova: We could not read your phone number. Please try again." };
   const command = parseCommand(input.body);
 
   // Media/location attachments continue an in-progress LOG flow.
@@ -620,7 +620,7 @@ export async function processCommand(input: {
         photoUrl: input.mediaUrl ?? (command.type === "log" ? command.photoUrl : null),
       });
     } catch (error) {
-      return { reply: `CHAINTRACE: ${error instanceof Error ? error.message : "LOG failed."}` };
+      return { reply: `Prova: ${error instanceof Error ? error.message : "LOG failed."}` };
     }
   }
 
@@ -651,20 +651,20 @@ export async function processCommand(input: {
           photoUrl: command.photoUrl,
         });
       case "unknown":
-        return { reply: `CHAINTRACE: I did not understand that command.\n\n${HELP_TEXT}` };
+        return { reply: `Prova: I did not understand that command.\n\n${HELP_TEXT}` };
       case "new_chain": {
         const chain = await createChain({ ...command, senderPhone: from, source: input.source });
         return {
           chainCode: chain.chain_code,
           reply:
-            `✅ CHAINTRACE chain created.\nCode: ${chain.chain_code}\nItem: ${chain.item_description}\n` +
+            `✅ Prova chain created.\nCode: ${chain.chain_code}\nItem: ${chain.item_description}\n` +
             `Route: ${chain.origin_location} → ${chain.destination_location}\nCurrent custodian: ${from}\n` +
             `To hand over, send: HANDOVER: ${chain.chain_code} TO +234XXXXXXXXXX`,
         };
       }
       case "status": {
         const report = await verifyChain(command.code, input.source, from);
-        if (!report.exists || !report.chain) return { reply: `CHAINTRACE: No chain found with code ${command.code}.` };
+        if (!report.exists || !report.chain) return { reply: `Prova: No chain found with code ${command.code}.` };
         const chain = report.chain;
         const latest = report.latestConfirmedEvent;
         return {
@@ -706,13 +706,13 @@ export async function processCommand(input: {
       case "verify": {
         const report = await verifyChain(command.code, input.source, from);
         if (!report.exists || !report.chain) {
-          return { reply: `CHAINTRACE VERIFY: ❌ No chain exists with code ${command.code}.` };
+          return { reply: `Prova VERIFY: ❌ No chain exists with code ${command.code}.` };
         }
         const chain = report.chain;
         return {
           chainCode: chain.chain_code,
           reply:
-            `CHAINTRACE VERIFY: ${report.warnings.length ? "⚠️" : "✅"} ${chain.chain_code} exists.\n` +
+            `Prova VERIFY: ${report.warnings.length ? "⚠️" : "✅"} ${chain.chain_code} exists.\n` +
             `Item: ${chain.item_description} (${chain.origin_location} → ${chain.destination_location})\nStatus: ${statusLabel(chain.status)}\n` +
             `Record integrity: ${report.integrity?.valid ? `hash chain valid (${report.integrity.checkedEvents} events)` : "FAILED — see warnings"}\n` +
             (report.warnings.length ? `Warnings:\n• ${report.warnings.join("\n• ")}\n` : "No unresolved handovers or integrity warnings.\n") +
@@ -721,6 +721,6 @@ export async function processCommand(input: {
       }
     }
   } catch (error) {
-    return { reply: `CHAINTRACE: ${error instanceof Error ? error.message : "Something went wrong. Please try again."}` };
+    return { reply: `Prova: ${error instanceof Error ? error.message : "Something went wrong. Please try again."}` };
   }
 }

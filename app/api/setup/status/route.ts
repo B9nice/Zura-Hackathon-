@@ -21,7 +21,7 @@ export async function GET() {
           : `Supabase query failed: ${error.message}`;
       } else {
         databaseReady = true;
-        databaseMessage = "Supabase connected and CHAINTRACE tables found.";
+        databaseMessage = "Supabase connected and Prova tables found.";
       }
     } catch (error) {
       databaseMessage = error instanceof Error ? error.message : "Database check failed.";
