@@ -55,10 +55,10 @@ function LoginForm() {
         <Link href="/" aria-label="Prova home">
           <Logo />
         </Link>
-        <h1>Admin sign in</h1>
+        <h1>Sign in to Prova</h1>
         <p className="muted">
-          Dashboard access is limited to authorised administrator emails. Public chain
-          verification needs no account.
+          For registered schools, agencies and dispatch organisations.
+          Public tracking and verification need no account.
         </p>
 
         {!configured && (
