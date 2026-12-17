@@ -469,3 +469,7 @@ p, li { font-size: 0.95rem; }
 .logo-text { font-size: 1.3rem; }
 .logo-tagline { font-size: 10px; }
 input, textarea, select { font-size: 0.95rem; }
+
+/* Button text contrast fix */
+.btn-primary, .site-nav .btn-primary, a.btn-primary { color: #0a0f02 !important; background: #b6e61e !important; border-color: #b6e61e !important; text-shadow: none; }
+.btn-primary:hover { background: #c8f53a !important; color: #0a0f02 !important; }
