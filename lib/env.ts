@@ -4,17 +4,26 @@
  * produces a clear setup state instead of a fake success.
  */
 export const env = {
-  supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
+  supabaseUrl:
+    process.env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.SUPABASE_URL ?? "",
   supabasePublishableKey:
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??
+    process.env.PUBLISHABLE_KEY ??
     "",
-  // Server-only. Supports the new secret key and the legacy service_role name.
+  // Server-only. Supports the new secret key and legacy/alternate names
+  // already used in the Vercel project (SECRET_KEY, service_role).
   supabaseSecretKey:
-    process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY ?? "",
+    process.env.SUPABASE_SECRET_KEY ??
+    process.env.SECRET_KEY ??
+    process.env.SUPABASE_SERVICE_ROLE_KEY ??
+    "",
   twilioAccountSid: process.env.TWILIO_ACCOUNT_SID ?? "",
   twilioAuthToken: process.env.TWILIO_AUTH_TOKEN ?? "",
-  twilioWhatsAppFrom: process.env.TWILIO_WHATSAPP_FROM ?? "",
+  twilioWhatsAppFrom:
+    process.env.TWILIO_WHATSAPP_FROM ??
+    process.env.TWILIO_WHATSAPP_NUMBER ??
+    "",
   adminEmails: (process.env.ADMIN_EMAILS ?? "")
     .split(",")
     .map((email) => email.trim().toLowerCase())
