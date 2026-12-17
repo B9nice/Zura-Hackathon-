@@ -23,6 +23,7 @@ interface PublicVerification {
   integrity?: { valid: boolean; checkedEvents: number; problems: string[] } | null;
   pendingHandover?: { to_phone: string; expires_at: string; is_final: boolean } | null;
   warnings?: string[];
+  scan?: { scanNumber: number; alreadyScanned: boolean; firstScan: boolean };
   timeline?: Array<{
     sequence: number;
     event_type: string;
@@ -110,6 +111,20 @@ export default function PublicVerifyPage({ params }: { params: Promise<{ code: s
 
           {result?.exists && result.chain && (
             <div className="stack">
+              {result.scan && (
+                <section className="card" style={result.scan.alreadyScanned
+                  ? { borderColor: "rgba(255,107,122,0.6)", background: "rgba(255,107,122,0.08)" }
+                  : { borderColor: "rgba(182,230,30,0.55)" }}>
+                  <strong>{result.scan.alreadyScanned
+                    ? `⚠️ Already scanned — this is scan number ${result.scan.scanNumber}`
+                    : "✅ First scan — this QR code has never been scanned before"}</strong>
+                  <p className="muted small" style={{ marginTop: 6 }}>
+                    {result.scan.alreadyScanned
+                      ? "A genuine exam pack QR should be scanned only once, at delivery. This pack may have been opened or tampered with. Investigate before use."
+                      : "This is the one-time first scan for this pack. Any later scan will be detected and flagged as possible tampering."}
+                  </p>
+                </section>
+              )}
               <section className="card">
                 <div className={`verdict ${warnings.length ? "verdict-warn" : "verdict-ok"}`}>
                   <span className="verdict-icon" aria-hidden="true">{warnings.length ? "⚠" : "✓"}</span>

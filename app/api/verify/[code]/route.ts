@@ -28,6 +28,18 @@ export async function GET(_request: Request, { params }: { params: Promise<{ cod
     const chain = report.chain;
 
     const supabase = getSupabaseAdmin();
+    // One-time QR scan detection: every verification is audited, so the
+    // count of verification attempts is the scan number for this QR label.
+    const { count: scanCount } = await supabase
+      .from("audit_logs")
+      .select("id", { count: "exact", head: true })
+      .eq("chain_id", chain.id)
+      .eq("action", "verification_attempt");
+    const scanNumber = scanCount ?? 1;
+    const alreadyScanned = scanNumber > 1;
+    const scanWarnings = alreadyScanned
+      ? [`⚠️ ALREADY SCANNED: this QR code has been scanned ${scanNumber} times. A genuine first scan should happen only once, at delivery. Treat this pack as possibly opened or tampered with and investigate before use.`]
+      : [];
     const { data: publicChain } = await supabase
       .from("public_chains")
       .select("*")
@@ -61,7 +73,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ cod
             is_final: report.pendingHandover.is_final,
           }
         : null,
-      warnings: report.warnings,
+      warnings: [...scanWarnings, ...report.warnings],
+      scan: { scanNumber, alreadyScanned, firstScan: !alreadyScanned },
       timeline: report.events.map((event) => ({
         sequence: event.sequence,
         event_type: event.event_type,
