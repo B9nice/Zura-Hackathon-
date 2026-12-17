@@ -1,0 +1,69 @@
+"use client";
+import { useState, type FormEvent } from "react";
+import Shell from "@/components/Shell";
+import { ErrorNotice, PageHeader } from "@/components/ui";
+import { apiJson } from "@/lib/supabase-browser";
+import type { Chain } from "@/lib/types";
+
+export default function BulkPage() {
+  const [items, setItems] = useState("WAEC Maths Exam Questions\nWAEC English Exam Questions\nWAEC Physics Exam Questions");
+  const [origin, setOrigin] = useState("WAEC Office");
+  const [destination, setDestination] = useState("Hall B");
+  const [senderPhone, setSenderPhone] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [created, setCreated] = useState<Chain[]>([]);
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault(); setBusy(true); setError(""); setCreated([]);
+    const lines = items.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 100);
+    if (!lines.length) { setError("Add at least one exam paper, one per line."); setBusy(false); return; }
+    const out: Chain[] = [];
+    try {
+      for (const item of lines) {
+        const r = await apiJson<{ chain: Chain }>("/api/chains", {
+          method: "POST",
+          body: JSON.stringify({ item, origin, destination, senderPhone }),
+        });
+        out.push(r.chain); setCreated([...out]);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Bulk registration failed part-way.");
+    } finally { setBusy(false); }
+  }
+
+  return (
+    <Shell>
+      <PageHeader eyebrow="Bulk send" title="Send many exam papers at once"
+        description="One line per exam pack. Prova creates a separate chain code and QR label for each, all going to the same destination." />
+      {error && <ErrorNotice message={error} />}
+      <form className="card" onSubmit={onSubmit}>
+        <div className="form-grid">
+          <div className="field full">
+            <label htmlFor="items">Exam papers (one per line, up to 100)</label>
+            <textarea id="items" rows={8} value={items} onChange={(e) => setItems(e.target.value)} />
+          </div>
+          <div className="field"><label>From</label><input required value={origin} onChange={(e) => setOrigin(e.target.value)} /></div>
+          <div className="field"><label>To (destination)</label><input required value={destination} onChange={(e) => setDestination(e.target.value)} /></div>
+          <div className="field"><label>Sender phone</label><input value={senderPhone} onChange={(e) => setSenderPhone(e.target.value)} placeholder="+234..." /></div>
+        </div>
+        <button className="btn btn-primary" disabled={busy} style={{ marginTop: 16 }}>
+          {busy ? `Creating chains… (${created.length} done)` : "Create all chains + QR codes"}
+        </button>
+      </form>
+      {created.length > 0 && (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(180px,1fr))", gap: 16, marginTop: 20 }}>
+          {created.map((c) => (
+            <div key={c.chain_code} className="card" style={{ textAlign: "center", padding: 14 }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/api/qr/${c.chain_code}`} alt={`QR for ${c.chain_code}`} style={{ width: 140, background: "#fff", borderRadius: 10, padding: 6 }} />
+              <div style={{ fontWeight: 800, marginTop: 8 }}>{c.chain_code}</div>
+              <div style={{ fontSize: 13, opacity: 0.85 }}>{c.item_description}</div>
+              <div style={{ fontSize: 12, opacity: 0.7 }}>{c.origin_location} → {c.destination_location}</div>
+            </div>
+          ))}
+        </div>
+      )}
+    </Shell>
+  );
+}

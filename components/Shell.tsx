@@ -9,6 +9,7 @@ import { Loading, Logo, SetupNotice } from "./ui";
 const NAV = [
   { href: "/dashboard", label: "Dashboard", icon: "▦" },
   { href: "/register", label: "Register Item", icon: "+" },
+  { href: "/bulk", label: "Bulk Exam Send", icon: "▦" },
   { href: "/chains", label: "All Chains", icon: "⛓" },
   { href: "/handovers", label: "Handovers", icon: "⇄" },
   { href: "/verify", label: "Verification Centre", icon: "✓" },
