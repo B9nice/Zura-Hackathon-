@@ -429,3 +429,10 @@ body {
 /* Prova logo */
 .logo-text { display: inline-flex; flex-direction: column; line-height: 1.05; font-weight: 800; letter-spacing: -0.01em; }
 .logo-tagline { color: #b6e61e; font-size: 10px; font-weight: 600; letter-spacing: 0.02em; }
+
+/* Prova logo fit fix */
+.logo { gap: 12px; flex-shrink: 0; }
+.logo-mark { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 46px; flex: 0 0 auto; }
+.logo-mark svg { display: block; width: 34px; height: 42px; }
+.logo-text { font-size: 1.45rem; white-space: nowrap; }
+.logo-tagline { font-size: 11px; white-space: nowrap; margin-top: 2px; }

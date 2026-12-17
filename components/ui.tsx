@@ -6,10 +6,10 @@ export function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <span className="logo" aria-label="Prova — Proof, not promises">
       <span className="logo-mark" aria-hidden="true">
-        <svg viewBox="0 0 40 48" width="30" height="36" fill="none">
-          <rect x="4" y="3" width="32" height="17" rx="8.5" stroke="#b6e61e" strokeWidth="6" />
-          <rect x="4" y="28" width="32" height="17" rx="8.5" stroke="#b6e61e" strokeWidth="6" />
-          <path d="M13 23.5l5 5 9-9" stroke="#ffffff" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+        <svg viewBox="0 0 44 54" width="34" height="42" fill="none" preserveAspectRatio="xMidYMid meet">
+          <rect x="5" y="4" width="34" height="19" rx="9.5" stroke="#b6e61e" strokeWidth="6.5" />
+          <rect x="5" y="31" width="34" height="19" rx="9.5" stroke="#b6e61e" strokeWidth="6.5" />
+          <path d="M14 27l5.5 5.5L30 22" stroke="#ffffff" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </span>
       {!compact && (
