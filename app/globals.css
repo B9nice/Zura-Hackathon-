@@ -502,3 +502,10 @@ img, video, svg { max-width: 100%; }
   .site-nav { gap: 10px; }
   .hero { padding: 44px 0 36px; }
 }
+
+/* Slightly smaller text overall */
+html { font-size: 14px; }
+p, li { font-size: 0.92rem; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.5rem) !important; }
+h2 { font-size: clamp(1.2rem, 2.6vw, 1.65rem) !important; }
+.hero-lede { font-size: 1rem; }
