@@ -9,11 +9,11 @@ export function Logo({ compact = false }: { compact?: boolean }) {
         <svg viewBox="0 0 32 32" width="30" height="30" fill="none">
           <rect x="2" y="2" width="28" height="28" rx="8" fill="url(#ct-grad)" />
           <path d="M11 21.5a4.5 4.5 0 0 1 0-6.36l2.2-2.2a4.5 4.5 0 0 1 6.36 6.36l-1.1 1.1" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
-          <path d="M21 10.5a4.5 4.5 0 0 1 0 6.36l-2.2 2.2a4.5 4.5 0 0 1-6.36-6.36l1.1-1.1" stroke="#cda6ff" strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M21 10.5a4.5 4.5 0 0 1 0 6.36l-2.2 2.2a4.5 4.5 0 0 1-6.36-6.36l1.1-1.1" stroke="#8dffbe" strokeWidth="2.4" strokeLinecap="round" />
           <defs>
             <linearGradient id="ct-grad" x1="2" y1="2" x2="30" y2="30">
-              <stop stopColor="#4c1d95" />
-              <stop offset="1" stopColor="#ac73fe" />
+              <stop stopColor="#064e2b" />
+              <stop offset="1" stopColor="#00e065" />
             </linearGradient>
           </defs>
         </svg>
