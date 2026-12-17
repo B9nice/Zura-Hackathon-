@@ -524,3 +524,8 @@ h2 { font-size: clamp(1.2rem, 2.6vw, 1.65rem) !important; }
 @media (max-width: 420px) {
   .site-nav a[href="/verify"] { display: none; }
 }
+
+/* Simulator bubbles in black & lime */
+.bubble.out { background: #b6e61e; color: #0a0f02; }
+.bubble.out .bubble-meta { color: rgba(10,15,2,0.65); }
+.bubble.in { background: rgba(255,255,255,0.05); }
