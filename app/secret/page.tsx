@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import QRCode from "qrcode";
 import { Logo } from "@/components/ui";
@@ -62,6 +62,35 @@ export default function SecretPage() {
   const [revealed, setRevealed] = useState("");
   const [revealedUrl, setRevealedUrl] = useState("");
   const [revealedFiles, setRevealedFiles] = useState<{ name: string; type: string; url: string }[]>([]);
+  const [recording, setRecording] = useState(false);
+  const [voiceUrl, setVoiceUrl] = useState("");
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+
+  async function toggleRecord() {
+    if (recording) { recorderRef.current?.stop(); return; }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const rec = new MediaRecorder(stream);
+      chunksRef.current = [];
+      rec.ondataavailable = (e) => { if (e.data.size) chunksRef.current.push(e.data); };
+      rec.onstop = () => {
+        stream.getTracks().forEach((t) => t.stop());
+        setRecording(false);
+        const type = rec.mimeType || "audio/webm";
+        const blob = new Blob(chunksRef.current, { type });
+        const ext = type.includes("mp4") ? "m4a" : type.includes("ogg") ? "ogg" : "webm";
+        const voiceFile = new File([blob], `voice-message.${ext}`, { type });
+        setFiles((prev) => [...prev.filter((f) => !f.name.startsWith("voice-message")), voiceFile]);
+        setVoiceUrl(URL.createObjectURL(blob));
+      };
+      recorderRef.current = rec;
+      rec.start();
+      setRecording(true);
+    } catch {
+      setError("Microphone permission was blocked. Allow microphone access to record a voice message.");
+    }
+  }
 
   useEffect(() => {
     const hash = window.location.hash.slice(1);
@@ -221,6 +250,19 @@ export default function SecretPage() {
             {files.length > 0 && <small>{files.length} file(s) selected ✓</small>}
           </div>
           <div className="secret-field">
+            <label>Voice message 🎙️</label>
+            <button type="button" className="btn btn-secondary" onClick={toggleRecord}>
+              {recording ? "⏹ Stop recording" : "🎙️ Record voice message"}
+            </button>
+            {recording && <small>Recording… tap stop when you finish.</small>}
+            {voiceUrl && !recording && (
+              <>
+                <audio src={voiceUrl} controls style={{ width: "100%" }} />
+                <small>Voice message added ✓ It will be locked inside the QR code.</small>
+              </>
+            )}
+          </div>
+          <div className="secret-field">
             <label>PIN (recommended)</label>
             <input value={pin} onChange={(e) => setPin(e.target.value)} inputMode="numeric"
               placeholder="e.g. 4829" />
@@ -261,6 +303,9 @@ export default function SecretPage() {
             // eslint-disable-next-line @next/next/no-img-element
             <img src={revealedUrl} alt={payload.name ?? "Secret image"} style={{ maxWidth: "100%", maxHeight: "55vh", objectFit: "contain", borderRadius: 16, margin: "0 auto" }} />
           )}
+          {revealedUrl && payload.type?.startsWith("audio/") && (
+            <audio src={revealedUrl} controls style={{ width: "100%" }} />
+          )}
           {revealedUrl && payload.type?.startsWith("video/") && (
             <video src={revealedUrl} controls playsInline style={{ maxWidth: "100%", borderRadius: 16 }} />
           )}
@@ -274,6 +319,9 @@ export default function SecretPage() {
               {f.type.startsWith("image/") && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={f.url} alt={f.name} style={{ maxWidth: "100%", maxHeight: "55vh", objectFit: "contain", borderRadius: 16, margin: "0 auto" }} />
+              )}
+              {f.type.startsWith("audio/") && (
+                <audio src={f.url} controls style={{ width: "100%" }} />
               )}
               {f.type.startsWith("video/") && (
                 <video src={f.url} controls playsInline style={{ maxWidth: "100%", maxHeight: "55vh", borderRadius: 16, margin: "0 auto" }} />
