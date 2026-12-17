@@ -69,7 +69,7 @@ export interface PollSummary {
   duplicates: number;
   repliesSent: number;
   failures: number;
-  details: Array<{ sid: string; outcome: string; chainCode?: string }>;
+  details: Array<{ sid: string; outcome: string; chainCode?: string; replySent?: boolean; replyError?: string }>;
 }
 
 export async function pollMessages(
@@ -137,7 +137,7 @@ export async function pollMessages(
         `${result.reply}${reply.sent ? "" : ` [reply not sent: ${reply.reason ?? "unknown"}]`}${notificationNote}`.slice(0, 1000),
       );
       summary.processed += 1;
-      summary.details.push({ sid: message.sid, outcome: "processed", chainCode: result.chainCode });
+      summary.details.push({ sid: message.sid, outcome: "processed", chainCode: result.chainCode, replySent: reply.sent, replyError: reply.sent ? undefined : reply.reason });
     } catch (error) {
       // The claim row stays, so this message will not be reprocessed and
       // custody effects cannot repeat. The failure is recorded for review;
