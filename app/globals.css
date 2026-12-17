@@ -529,3 +529,16 @@ h2 { font-size: clamp(1.2rem, 2.6vw, 1.65rem) !important; }
 .bubble.out { background: #b6e61e; color: #0a0f02; }
 .bubble.out .bubble-meta { color: rgba(10,15,2,0.65); }
 .bubble.in { background: rgba(255,255,255,0.05); }
+
+
+/* Compact mobile header: dashboard button fully visible */
+@media (max-width: 640px) {
+  .site-header .nav { gap: 8px; flex-wrap: nowrap; }
+  .site-header .nav-links { gap: 8px; flex-wrap: nowrap; }
+  .site-header .nav-links a { font-size: 0.8rem; white-space: nowrap; }
+  .site-header .btn-small { padding: 8px 10px; font-size: 0.8rem; white-space: nowrap; }
+  .site-header .brand-name { font-size: 1rem; }
+}
+@media (max-width: 430px) {
+  .site-header .nav-links a[href="/secret"] { display: none; }
+}

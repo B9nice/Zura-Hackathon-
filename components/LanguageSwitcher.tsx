@@ -89,10 +89,10 @@ export default function LanguageSwitcher() {
       style={{
         background: "rgba(255,255,255,0.05)", color: "var(--text)",
         border: "1px solid var(--line-strong)", borderRadius: 10,
-        padding: "7px 8px", fontSize: "0.82rem", maxWidth: 104,
+        padding: "5px 4px", fontSize: "0.76rem", width: 72, maxWidth: 72,
       }}
     >
-      <option value="en">🌐 English</option>
+      <option value="en">🌐 EN</option>
       <option value="pcm">Pidgin</option>
       <option value="ha">Hausa</option>
       <option value="yo">Yorùbá</option>
