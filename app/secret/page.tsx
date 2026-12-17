@@ -35,7 +35,7 @@ async function keyFromPin(pin: string, salt: Uint8Array): Promise<CryptoKey> {
 
 type Payload = {
   v: 1;
-  kind: "text" | "file";
+  kind: "text" | "file" | "files";
   name?: string;
   type?: string;
   pin: boolean;
@@ -44,12 +44,13 @@ type Payload = {
   key?: string; // only when no PIN
   data?: string; // ciphertext for text
   url?: string; // ciphertext download for file
+  files?: { name: string; type: string; url: string; iv: string }[];
 };
 
 export default function SecretPage() {
   const [mode, setMode] = useState<"create" | "view">("create");
   const [text, setText] = useState("");
-  const [file, setFile] = useState<File | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
   const [pin, setPin] = useState("");
   const [qr, setQr] = useState("");
   const [link, setLink] = useState("");
@@ -59,6 +60,7 @@ export default function SecretPage() {
   const [viewPin, setViewPin] = useState("");
   const [revealed, setRevealed] = useState("");
   const [revealedUrl, setRevealedUrl] = useState("");
+  const [revealedFiles, setRevealedFiles] = useState<{ name: string; type: string; url: string }[]>([]);
 
   useEffect(() => {
     const hash = window.location.hash.slice(1);
@@ -83,27 +85,33 @@ export default function SecretPage() {
         rawKey = b64url(new Uint8Array(await crypto.subtle.exportKey("raw", key)));
       }
       const base: Payload = {
-        v: 1, kind: file ? "file" : "text", pin: Boolean(pin),
-        salt: b64url(salt), iv: b64url(iv), key: rawKey,
-        name: file?.name, type: file?.type,
+        v: 1, kind: files.length > 1 ? "files" : files.length === 1 ? "file" : "text",
+        pin: Boolean(pin), salt: b64url(salt), iv: b64url(iv), key: rawKey,
+        name: files[0]?.name, type: files[0]?.type,
       };
-      if (file) {
-        if (file.size > 8 * 1024 * 1024) throw new Error("File must be 8 MB or smaller.");
-        const plain = await file.arrayBuffer();
-        const cipher = new Uint8Array(
-          await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv as BufferSource }, key, plain),
-        );
-        let bin = "";
-        cipher.forEach((b) => (bin += String.fromCharCode(b)));
-        const res = await fetch("/api/secret", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ciphertext: btoa(bin) }),
-        });
-        const out = await res.json();
-        if (!res.ok) throw new Error(out.error || "Upload failed");
-        base.url = out.url;
+      if (files.length) {
+        const total = files.reduce((a, f) => a + f.size, 0);
+        if (total > 25 * 1024 * 1024) throw new Error("All files together must be 25 MB or smaller.");
+        base.files = [];
+        for (const f of files) {
+          if (f.size > 8 * 1024 * 1024) throw new Error(`"${f.name}" is bigger than 8 MB.`);
+          const fiv = crypto.getRandomValues(new Uint8Array(12));
+          const cipher = new Uint8Array(await crypto.subtle.encrypt(
+            { name: "AES-GCM", iv: fiv as BufferSource }, key, await f.arrayBuffer(),
+          ));
+          let bin = "";
+          cipher.forEach((b) => (bin += String.fromCharCode(b)));
+          const res = await fetch("/api/secret", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ciphertext: btoa(bin) }),
+          });
+          const out = await res.json();
+          if (!res.ok) throw new Error(out.error || "Upload failed");
+          base.files.push({ name: f.name, type: f.type, url: out.url, iv: b64url(fiv) });
+        }
+        base.url = base.files[0].url;
       } else {
-        if (!text.trim()) throw new Error("Type your secret text, or choose a file.");
+        if (!text.trim()) throw new Error("Type your secret text, or choose files.");
         if (text.length > 900) throw new Error("Secret text is too long for one QR code (max about 900 characters). Send it as a file instead.");
         const cipher = new Uint8Array(await crypto.subtle.encrypt(
           { name: "AES-GCM", iv: iv as BufferSource }, key, new TextEncoder().encode(text),
@@ -128,22 +136,37 @@ export default function SecretPage() {
       const key = payload.pin
         ? await keyFromPin(viewPin, salt)
         : await crypto.subtle.importKey("raw", fromB64url(payload.key!) as BufferSource, "AES-GCM", false, ["decrypt"]);
-      let cipher: Uint8Array;
-      if (payload.kind === "file") {
-        const res = await fetch(payload.url!);
-        if (!res.ok) throw new Error("Could not download the secret file.");
-        cipher = new Uint8Array(await res.arrayBuffer());
+      if (payload.kind === "files" && payload.files) {
+        const out: { name: string; type: string; url: string }[] = [];
+        for (const f of payload.files) {
+          const res = await fetch(f.url);
+          if (!res.ok) throw new Error("Could not download a secret file.");
+          const cipher = new Uint8Array(await res.arrayBuffer());
+          const plain = await crypto.subtle.decrypt(
+            { name: "AES-GCM", iv: fromB64url(f.iv) as BufferSource }, key, cipher as BufferSource,
+          );
+          out.push({ name: f.name, type: f.type, url: URL.createObjectURL(new Blob([plain], { type: f.type || "application/octet-stream" })) });
+        }
+        setRevealedFiles(out);
       } else {
-        cipher = fromB64url(payload.data!);
-      }
-      const plain = await crypto.subtle.decrypt(
-        { name: "AES-GCM", iv: iv as BufferSource }, key, cipher as BufferSource,
-      );
-      if (payload.kind === "file") {
-        const blob = new Blob([plain], { type: payload.type || "application/octet-stream" });
-        setRevealedUrl(URL.createObjectURL(blob));
-      } else {
-        setRevealed(new TextDecoder().decode(plain));
+        let cipher: Uint8Array;
+        const singleIv = payload.files?.[0] ? fromB64url(payload.files[0].iv) : iv;
+        if (payload.kind === "file") {
+          const res = await fetch(payload.url!);
+          if (!res.ok) throw new Error("Could not download the secret file.");
+          cipher = new Uint8Array(await res.arrayBuffer());
+        } else {
+          cipher = fromB64url(payload.data!);
+        }
+        const plain = await crypto.subtle.decrypt(
+          { name: "AES-GCM", iv: singleIv as BufferSource }, key, cipher as BufferSource,
+        );
+        if (payload.kind === "file") {
+          const blob = new Blob([plain], { type: payload.type || "application/octet-stream" });
+          setRevealedUrl(URL.createObjectURL(blob));
+        } else {
+          setRevealed(new TextDecoder().decode(plain));
+        }
       }
     } catch {
       setError(payload.pin ? "Wrong PIN, or this QR code is damaged." : "This QR code could not be opened.");
@@ -169,8 +192,9 @@ export default function SecretPage() {
               placeholder="Type the secret message here…" style={{ width: "100%" }} />
           </label>
           <label>
-            …or send an image / file instead (max 8 MB)
-            <input type="file" onChange={(e) => setFile(e.target.files?.[0] ?? null)} style={{ width: "100%" }} />
+            …or send many photos / videos / files at once (each max 8 MB, 25 MB total)
+            <input type="file" multiple accept="image/*,video/*,.pdf,.doc,.docx,.zip" onChange={(e) => setFiles(Array.from(e.target.files ?? []))} style={{ width: "100%" }} />
+            {files.length > 0 && <span>{files.length} file(s) selected — they will all go into ONE QR code.</span>}
           </label>
           <label>
             PIN (optional, recommended) — tell the receiver this PIN separately
@@ -193,14 +217,14 @@ export default function SecretPage() {
 
       {mode === "view" && payload && (
         <div style={{ display: "grid", gap: 14, marginTop: 20 }}>
-          <p>You received a Prova secret{payload.kind === "file" ? ` file (${payload.name ?? "file"})` : " message"}.</p>
-          {payload.pin && !revealed && !revealedUrl && (
+          <p>You received a Prova secret{payload.kind === "files" ? ` bundle of ${payload.files?.length ?? 0} files` : payload.kind === "file" ? ` file (${payload.name ?? "file"})` : " message"}.</p>
+          {payload.pin && !revealed && !revealedUrl && revealedFiles.length === 0 && (
             <label>
               Enter the PIN the sender gave you
               <input value={viewPin} onChange={(e) => setViewPin(e.target.value)} inputMode="numeric" style={{ width: "100%" }} />
             </label>
           )}
-          {!revealed && !revealedUrl && (
+          {!revealed && !revealedUrl && revealedFiles.length === 0 && (
             <button className="btn btn-primary" onClick={reveal} disabled={busy}>
               {busy ? "Opening…" : "Open secret"}
             </button>
@@ -220,6 +244,18 @@ export default function SecretPage() {
               Download {payload.name ?? "file"}
             </a>
           )}
+          {revealedFiles.map((f) => (
+            <div key={f.name} style={{ display: "grid", gap: 8 }}>
+              {f.type.startsWith("image/") && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={f.url} alt={f.name} style={{ maxWidth: "100%", borderRadius: 16 }} />
+              )}
+              {f.type.startsWith("video/") && (
+                <video src={f.url} controls playsInline style={{ maxWidth: "100%", borderRadius: 16 }} />
+              )}
+              <a className="btn btn-secondary" href={f.url} download={f.name}>Download {f.name}</a>
+            </div>
+          ))}
           <Link href="/secret" onClick={() => { setMode("create"); setPayload(null); }}>
             Create your own secret QR →
           </Link>
