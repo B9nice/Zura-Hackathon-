@@ -193,38 +193,44 @@ export default function SecretPage() {
   }
 
   return (
-    <main className="container" style={{ padding: "28px 0 60px", maxWidth: 720 }}>
+    <main className="secret-wrap">
       <Link href="/" aria-label="Prova home"><Logo /></Link>
-      <h1 style={{ marginTop: 28 }}>Secret QR 🔐</h1>
-      <p>
-        Send a secret text, image or file as a QR code. It is locked (encrypted) on your
-        phone before it leaves — only the person who scans the QR{mode === "create" ? " (and knows the PIN, if you set one)" : ""} can open it.
-      </p>
+      <div className="secret-head">
+        <div className="eyebrow">Prova Secret QR</div>
+        <h1>Send a secret as a QR code 🔐</h1>
+        <p>Your message, photos and videos are locked on your phone. Only the person who scans the QR{mode === "create" ? " and knows the PIN" : ""} can open them.</p>
+      </div>
+      <div className="secret-steps">
+        <span><b>1</b> Write or attach</span><span><b>2</b> Set a PIN</span><span><b>3</b> Send the QR</span>
+      </div>
 
-      {error && <p role="alert" style={{ color: "#fda4af" }}>{error}</p>}
+      {error && <div className="secret-error" role="alert">{error}</div>}
 
       {mode === "create" && (
-        <div style={{ display: "grid", gap: 14, marginTop: 20 }}>
-          <label>
-            Secret text
+        <div className="secret-card">
+          <div className="secret-field">
+            <label>Secret message</label>
             <textarea value={text} onChange={(e) => setText(e.target.value)} rows={4}
-              placeholder="Type the secret message here…" style={{ width: "100%" }} />
-          </label>
-          <label>
-            …or send many photos / videos / files at once (each max 8 MB, 25 MB total)
+              placeholder="Type the secret message here…" />
+          </div>
+          <div className="secret-divider">and / or attach files</div>
+          <div className="secret-field">
+            <label>Photos, videos or files</label>
             <input type="file" multiple accept="image/*,video/*,.pdf,.doc,.docx,.zip" onChange={(e) => setFiles(Array.from(e.target.files ?? []))} style={{ width: "100%" }} />
-            {files.length > 0 && <span>{files.length} file(s) selected — they will all go into ONE QR code.</span>}
-          </label>
-          <label>
-            PIN (optional, recommended) — tell the receiver this PIN separately
+            <small>Many at once is fine — each max 8 MB, 25 MB total. They all go into ONE QR code.</small>
+            {files.length > 0 && <small>{files.length} file(s) selected ✓</small>}
+          </div>
+          <div className="secret-field">
+            <label>PIN (recommended)</label>
             <input value={pin} onChange={(e) => setPin(e.target.value)} inputMode="numeric"
-              placeholder="e.g. 4829" style={{ width: "100%" }} />
-          </label>
+              placeholder="e.g. 4829" />
+            <small>Tell the receiver this PIN separately.</small>
+          </div>
           <button className="btn btn-primary" onClick={create} disabled={busy}>
             {busy ? "Locking your secret…" : "Create secret QR code"}
           </button>
           {qr && (
-            <div style={{ textAlign: "center" }}>
+            <div className="secret-qr">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={qr} alt="Prova secret QR code" style={{ width: 280, maxWidth: "80vw", borderRadius: 16, background: "#fff", padding: 10 }} />
               <p>Send this QR image to the receiver. They scan it{pin ? ", enter the PIN," : ""} and see your secret.</p>
@@ -235,7 +241,7 @@ export default function SecretPage() {
       )}
 
       {mode === "view" && payload && (
-        <div style={{ display: "grid", gap: 14, marginTop: 20 }}>
+        <div className="secret-card">
           <p>You received a Prova secret{payload.kind === "files" ? ` bundle of ${payload.files?.length ?? 0} files` : payload.kind === "file" ? ` file (${payload.name ?? "file"})` : " message"}.</p>
           {payload.pin && !revealed && !revealedUrl && revealedFiles.length === 0 && (
             <label>
