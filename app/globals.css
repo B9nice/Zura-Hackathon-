@@ -436,3 +436,36 @@ body {
 .logo-mark svg { display: block; width: 34px; height: 42px; }
 .logo-text { font-size: 1.45rem; white-space: nowrap; }
 .logo-tagline { font-size: 11px; white-space: nowrap; margin-top: 2px; }
+
+/* ===== Prova black & lime theme (matching logo), organised, smaller font ===== */
+:root {
+  --navy-950: #050505; --navy-900: #0a0a0a; --navy-850: #101010; --navy-800: #161616; --navy-700: #1e1e1e;
+  --line: rgba(182, 230, 30, 0.16); --line-strong: rgba(182, 230, 30, 0.32);
+  --text: #f7f7f2; --muted: #c9c9c0; --muted-2: #9a9a90;
+  --blue: #b6e61e; --teal: #b6e61e; --teal-soft: #d8f79a; --green: #b6e61e;
+  --radius: 14px;
+}
+html { font-size: 15px; }
+body {
+  background:
+    radial-gradient(900px 460px at 85% -10%, rgba(182, 230, 30, 0.10), transparent 60%),
+    linear-gradient(180deg, #050505, #0a0a0a 420px, #050505);
+  line-height: 1.6;
+}
+h1 { font-size: clamp(1.9rem, 4.5vw, 2.9rem) !important; }
+h2 { font-size: clamp(1.35rem, 3vw, 1.9rem) !important; }
+h3 { font-size: 1.05rem !important; }
+p, li { font-size: 0.95rem; }
+.section { padding: 52px 0 !important; }
+.btn-primary { background: #b6e61e; color: #0a0f02; box-shadow: 0 10px 26px rgba(182, 230, 30, 0.25); }
+.btn-primary:hover { background: #c8f53a; }
+.btn-secondary { background: rgba(255,255,255,0.04); }
+.card { background: linear-gradient(180deg, rgba(28,28,28,0.85), rgba(14,14,14,0.92)); padding: 20px; }
+.site-header { background: rgba(5,5,5,0.82); }
+.eyebrow { color: #b6e61e; }
+::selection { background: rgba(182, 230, 30, 0.35); }
+.logo-mark { width: 32px; height: 40px; }
+.logo-mark svg { width: 29px; height: 36px; }
+.logo-text { font-size: 1.3rem; }
+.logo-tagline { font-size: 10px; }
+input, textarea, select { font-size: 0.95rem; }
