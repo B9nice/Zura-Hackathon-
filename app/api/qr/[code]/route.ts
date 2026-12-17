@@ -17,7 +17,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ code
     width: 720,
     margin: 2,
     errorCorrectionLevel: "M",
-    color: { dark: "#0a0f0c", light: "#ffffff" },
+    color: { dark: "#12042b", light: "#ffffff" },
   });
 
   return new Response(new Uint8Array(png), {

@@ -115,7 +115,7 @@ Evidence ──► POST /api/evidence ──► Supabase Storage (private bucket
 ```
 
 - **Stack:** Next.js (App Router) + TypeScript, `@supabase/supabase-js`,
-  `qrcode`. Hand-written CSS design system (black, vivid green). No Tailwind, to keep dependencies lean.
+  `qrcode`. Hand-written CSS design system (deep purple, violet). No Tailwind, to keep dependencies lean.
 - **Key modules:** `lib/parser.ts` (commands), `lib/phone.ts` (E.164
   normalisation incl. Nigerian local format), `lib/codes.ts`,
   `lib/hash.ts` (canonical JSON + SHA-256 chain), `lib/custody.ts`
