@@ -23,6 +23,7 @@ interface PublicVerification {
   integrity?: { valid: boolean; checkedEvents: number; problems: string[] } | null;
   pendingHandover?: { to_phone: string; expires_at: string; is_final: boolean } | null;
   warnings?: string[];
+  sealedDocument?: { name: string | null; sha256: string; type: string | null; size: number | null; url: string | null } | null;
   scan?: { scanNumber: number; alreadyScanned: boolean; firstScan: boolean; maxScans: number | null; remaining: number | null; overLimit: boolean };
   timeline?: Array<{
     sequence: number;
@@ -129,6 +130,22 @@ export default function PublicVerifyPage({ params }: { params: Promise<{ code: s
                           ? "That was the last allowed scan. Any further scan will be flagged as possible tampering."
                           : `${result.scan.remaining} allowed scan(s) remaining. Scans beyond the limit will be flagged.`}
                   </p>
+                </section>
+              )}
+              {result.sealedDocument && (
+                <section className="card">
+                  <strong>🛡️ Sealed document</strong>
+                  <p className="muted small">{result.sealedDocument.name} · fingerprint {String(result.sealedDocument.sha256).slice(0, 16)}…</p>
+                  {result.sealedDocument.url ? (
+                    result.sealedDocument.type?.startsWith("image/") ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img src={result.sealedDocument.url} alt="Sealed exam paper" style={{ maxWidth: "100%", maxHeight: 520, objectFit: "contain", borderRadius: 12 }} />
+                    ) : (
+                      <a className="btn btn-primary btn-small" href={result.sealedDocument.url} target="_blank" rel="noreferrer">Open sealed document</a>
+                    )
+                  ) : (
+                    <p className="muted small">Original file is kept private by the organiser (fingerprint only), so exam questions cannot leak. Prova verified this QR and the exact sealed file fingerprint.</p>
+                  )}
                 </section>
               )}
               <section className="card">

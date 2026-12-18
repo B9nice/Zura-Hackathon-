@@ -16,6 +16,7 @@ export default function BulkPage() {
   const [error, setError] = useState("");
   const [created, setCreated] = useState<Chain[]>([]);
   const [files, setFiles] = useState<File[]>([]);
+  const [showDocument, setShowDocument] = useState(false);
   const [history, setHistory] = useState<Chain[]>([]);
   useEffect(() => {
     apiJson<{ chains: Chain[] }>("/api/chains")
@@ -36,7 +37,7 @@ export default function BulkPage() {
           const form = new FormData();
           form.set("file", file); form.set("item", title); form.set("origin", origin);
           form.set("destination", destination); form.set("senderPhone", senderPhone);
-          form.set("maxScans", maxScans);
+          form.set("maxScans", maxScans); form.set("showDocument", String(showDocument));
           const res = await fetch("/api/seal", { method: "POST", body: form });
           const data = await res.json();
           if (!res.ok) throw new Error(data.error || `Could not seal ${file.name}`);
@@ -67,7 +68,11 @@ export default function BulkPage() {
             <label htmlFor="bulkfiles">Upload exam papers (images/PDFs, many at once)</label>
             <input id="bulkfiles" type="file" accept="image/*,application/pdf" multiple
               onChange={(e) => setFiles(Array.from(e.target.files ?? []).slice(0, 100))} />
-            <span className="hint">Each file becomes its own sealed pack with chain ID + QR. Prova fingerprints each exact file; originals are not stored publicly.</span>
+            <label style={{ display: "flex", gap: 8, alignItems: "flex-start", marginTop: 8 }}>
+                <input type="checkbox" checked={showDocument} onChange={(e) => setShowDocument(e.target.checked)} />
+                <span>Show document image when QR is scanned <span className="muted small">(leave off for secret exam questions; on for products/certificates people should see)</span></span>
+              </label>
+              <span className="hint">Each file becomes its own sealed pack with chain ID + QR. Prova fingerprints each exact file; originals are not stored publicly.</span>
             {files.length > 0 && <span className="muted small">{files.length} file(s) selected: {files.map((f) => f.name).join(", ")}</span>}
           </div>
           <div className="field full">

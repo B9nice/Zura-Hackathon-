@@ -202,6 +202,7 @@ export async function createChain(input: {
   documentHash?: string;
   documentType?: string;
   documentSize?: number;
+  documentUrl?: string;
 }): Promise<Chain> {
   const sender = normalizePhone(input.senderPhone);
   if (!sender) throw new Error("A valid sender phone number in international format is required.");
@@ -227,6 +228,7 @@ export async function createChain(input: {
     document_hash: input.documentHash || null,
     document_type: input.documentType || null,
     document_size: input.documentSize ?? null,
+    document_url: input.documentUrl || null,
   };
   let chain: Chain | null = null;
   for (let attempt = 0; attempt < 8 && !chain; attempt += 1) {

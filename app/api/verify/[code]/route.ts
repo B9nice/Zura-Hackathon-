@@ -83,6 +83,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ cod
         sha256: createdEvent.metadata.document_hash,
         type: createdEvent.metadata.document_type ?? null,
         size: createdEvent.metadata.document_size ?? null,
+        url: createdEvent.metadata.document_url ?? null,
       } : null,
       scan: { scanNumber, alreadyScanned, firstScan: scanNumber === 1, maxScans, remaining: maxScans === null ? null : Math.max(0, maxScans - scanNumber), overLimit },
       timeline: report.events.map((event) => ({

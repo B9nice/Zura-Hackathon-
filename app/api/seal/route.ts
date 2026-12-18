@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { createHash } from "crypto";
 import { createChain } from "@/lib/custody";
 import { env } from "@/lib/env";
+import { randomUUID } from "crypto";
+import { getSupabaseAdmin } from "@/lib/supabase-server";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +39,17 @@ export async function POST(request: Request) {
     }
     const bytes = Buffer.from(await file.arrayBuffer());
     const fileHash = createHash("sha256").update(bytes).digest("hex");
+    const showDocument = String(form.get("showDocument") ?? "") === "true";
+    let documentUrl: string | undefined;
+    if (showDocument) {
+      const ext = (file.name.split(".").pop() || "bin").replace(/[^a-z0-9]/gi, "").slice(0, 8) || "bin";
+      const path = `sealed-public/${randomUUID()}.${ext}`;
+      const supabase = getSupabaseAdmin();
+      const { error } = await supabase.storage.from("handoff-photos")
+        .upload(path, bytes, { contentType: file.type || "application/octet-stream", upsert: false });
+      if (error) throw new Error(error.message);
+      documentUrl = supabase.storage.from("handoff-photos").getPublicUrl(path).data.publicUrl;
+    }
     const chain = await createChain({
       item, origin, destination, senderPhone, source: "public",
       receiverName: receiverName || undefined,
@@ -49,6 +62,7 @@ export async function POST(request: Request) {
       documentHash: fileHash,
       documentType: file.type || "application/octet-stream",
       documentSize: file.size,
+      documentUrl,
     });
     const base = env.appUrl.replace(/\/$/, "");
     return NextResponse.json({

@@ -11,6 +11,7 @@ interface SealResult {
 
 export default function SealPage() {
   const [file, setFile] = useState<File | null>(null);
+  const [showDocument, setShowDocument] = useState(false);
   const [preview, setPreview] = useState("");
   const [item, setItem] = useState("WAEC Mathematics Exam Questions");
   const [origin, setOrigin] = useState("WAEC Office");
@@ -31,7 +32,7 @@ export default function SealPage() {
       form.set("file", file); form.set("item", item); form.set("origin", origin);
       form.set("destination", destination); form.set("senderPhone", senderPhone);
       form.set("receiverName", receiverName); form.set("receiverPhone", receiverPhone);
-      form.set("maxScans", maxScans);
+      form.set("maxScans", maxScans); form.set("showDocument", String(showDocument));
       const res = await fetch("/api/seal", { method: "POST", body: form });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Sealing failed");
@@ -60,7 +61,11 @@ export default function SealPage() {
               {preview && /* eslint-disable-next-line @next/next/no-img-element */ <img src={preview} alt="Uploaded exam paper preview" style={{ maxWidth: "100%", maxHeight: 320, objectFit: "contain", borderRadius: 12, marginTop: 10 }} />}
               {file && <span className="muted small">{file.name} · {(file.size / 1024).toFixed(0)} KB</span>}
             </div>
-            <div className="field full"><label>2. What is it?</label><input required value={item} onChange={(e) => setItem(e.target.value)} /></div>
+            <label style={{ display: "flex", gap: 8, alignItems: "flex-start", marginTop: 8 }}>
+                <input type="checkbox" checked={showDocument} onChange={(e) => setShowDocument(e.target.checked)} />
+                <span>Show document image when QR is scanned <span className="muted small">(leave off for secret exam questions; on for products/certificates people should see)</span></span>
+              </label>
+              <div className="field full"><label>2. What is it?</label><input required value={item} onChange={(e) => setItem(e.target.value)} /></div>
             <div className="field"><label>From</label><input required value={origin} onChange={(e) => setOrigin(e.target.value)} /></div>
             <div className="field"><label>To</label><input required value={destination} onChange={(e) => setDestination(e.target.value)} /></div>
             <div className="field"><label>Sender phone (WhatsApp)</label><input required value={senderPhone} onChange={(e) => setSenderPhone(e.target.value)} placeholder="+234..." /></div>

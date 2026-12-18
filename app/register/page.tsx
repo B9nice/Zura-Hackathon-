@@ -20,6 +20,7 @@ export default function RegisterPage() {
   const [vehicleDetails, setVehicleDetails] = useState("");
   const [maxScans, setMaxScans] = useState("1");
   const [file, setFile] = useState<File | null>(null);
+  const [showDocument, setShowDocument] = useState(false);
   const [preview, setPreview] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -37,7 +38,7 @@ export default function RegisterPage() {
         form.set("destination", destination); form.set("senderPhone", senderPhone);
         form.set("receiverName", receiverName); form.set("receiverPhone", receiverPhone);
         form.set("transporterName", transporterName); form.set("transporterPhone", transporterPhone);
-        form.set("vehicleDetails", vehicleDetails); form.set("maxScans", maxScans);
+        form.set("vehicleDetails", vehicleDetails); form.set("maxScans", maxScans); form.set("showDocument", String(showDocument));
         const res = await fetch("/api/seal", { method: "POST", body: form });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Could not seal the document.");
@@ -77,6 +78,10 @@ export default function RegisterPage() {
               <label htmlFor="docfile">Upload document / exam paper / product image (optional, recommended)</label>
               <input id="docfile" type="file" accept="image/*,application/pdf"
                 onChange={(e) => { const f = e.target.files?.[0] ?? null; setFile(f); setPreview(f && f.type.startsWith("image/") ? URL.createObjectURL(f) : ""); }} />
+              <label style={{ display: "flex", gap: 8, alignItems: "flex-start", marginTop: 8 }}>
+                <input type="checkbox" checked={showDocument} onChange={(e) => setShowDocument(e.target.checked)} />
+                <span>Show document image when QR is scanned <span className="muted small">(leave off for secret exam questions; on for products/certificates people should see)</span></span>
+              </label>
               <span className="hint">Prova fingerprints the exact file (SHA-256) and seals it to this chain. The original is not stored publicly, so exam questions cannot leak.</span>
               {preview && /* eslint-disable-next-line @next/next/no-img-element */ <img src={preview} alt="Document preview" style={{ maxWidth: "100%", maxHeight: 260, objectFit: "contain", borderRadius: 12, marginTop: 8 }} />}
               {file && <span className="muted small">{file.name} · {(file.size / 1024).toFixed(0)} KB</span>}
