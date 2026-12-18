@@ -18,9 +18,11 @@ export default function BulkPage() {
   const [files, setFiles] = useState<File[]>([]);
   const [showDocument, setShowDocument] = useState(false);
   const [history, setHistory] = useState<Chain[]>([]);
+  const [batchLabel, setBatchLabel] = useState("");
+  const [historySearch, setHistorySearch] = useState("");
   useEffect(() => {
     apiJson<{ chains: Chain[] }>("/api/chains")
-      .then((r) => setHistory(r.chains.slice(0, 12)))
+      .then((r) => setHistory(r.chains.slice(0, 50)))
       .catch(() => {});
   }, [created.length]);
 
@@ -33,7 +35,8 @@ export default function BulkPage() {
       if (files.length) {
         for (let i = 0; i < files.length; i += 1) {
           const file = files[i];
-          const title = lines[i] || file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
+          const baseTitle = lines[i] || file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
+          const title = batchLabel.trim() ? `[${batchLabel.trim()}] ${baseTitle}` : baseTitle;
           const form = new FormData();
           form.set("file", file); form.set("item", title); form.set("origin", origin);
           form.set("destination", destination); form.set("senderPhone", senderPhone);
@@ -44,7 +47,8 @@ export default function BulkPage() {
           out.push(data.chain); setCreated([...out]);
         }
       } else {
-        for (const item of lines) {
+        for (const rawItem of lines) {
+          const item = batchLabel.trim() ? `[${batchLabel.trim()}] ${rawItem}` : rawItem;
           const r = await apiJson<{ chain: Chain }>("/api/chains", {
             method: "POST",
             body: JSON.stringify({ item, origin, destination, senderPhone, maxScans: maxScans === "unlimited" ? null : Number(maxScans) }),
@@ -64,6 +68,11 @@ export default function BulkPage() {
       {error && <ErrorNotice message={error} />}
       <form className="card" onSubmit={onSubmit}>
         <div className="form-grid">
+          <div className="field full">
+            <label htmlFor="batchlabel">Batch label (so you find these QR codes later in history)</label>
+            <input id="batchlabel" value={batchLabel} onChange={(e) => setBatchLabel(e.target.value)} placeholder="e.g. WAEC 2026 - Hall B - Morning" />
+            <span className="hint">Label go show for every pack name in history, e.g. [WAEC 2026 - Hall B] WAEC Maths.</span>
+          </div>
           <div className="field full">
             <label htmlFor="bulkfiles">Upload exam papers (images/PDFs, many at once)</label>
             <input id="bulkfiles" type="file" accept="image/*,application/pdf" multiple
@@ -97,15 +106,17 @@ export default function BulkPage() {
       {history.length > 0 && (
         <section style={{ marginTop: 28 }}>
           <h2>Recent bulk / exam packs history</h2>
-          <p className="muted small">Your latest created packs stay here after refresh. Tap download for the organised QR label image.</p>
+          <p className="muted small">Newest first, with date &amp; time created. Search by batch label, exam name or chain ID — no need scan to find your QR.</p>
+          <input value={historySearch} onChange={(e) => setHistorySearch(e.target.value)} placeholder="Search history: label, Maths, GX-8942…" style={{ width: "100%", marginTop: 10 }} />
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(180px,1fr))", gap: 16, marginTop: 14 }}>
-            {history.map((c) => (
+            {history.filter((c) => !historySearch.trim() || `${c.chain_code} ${c.item_description} ${c.origin_location} ${c.destination_location}`.toLowerCase().includes(historySearch.trim().toLowerCase())).map((c) => (
               <div key={c.chain_code} className="card" style={{ textAlign: "center", padding: 14 }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={`/api/qr/${c.chain_code}`} alt={`QR for ${c.chain_code}`} style={{ width: 140, background: "#fff", borderRadius: 10, padding: 6 }} />
                 <div style={{ fontWeight: 800, marginTop: 8 }}>{c.chain_code}</div>
                 <div style={{ fontSize: 13, opacity: 0.85 }}>{c.item_description}</div>
-                <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 10 }}>{c.origin_location} → {c.destination_location}</div>
+                <div style={{ fontSize: 12, opacity: 0.7 }}>{c.origin_location} → {c.destination_location}</div>
+                <div style={{ fontSize: 12, opacity: 0.85, margin: "6px 0 10px" }}>🕐 {new Date(c.created_at).toLocaleString("en-NG", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" })}</div>
                 <DownloadQrLabel code={c.chain_code} item={c.item_description} origin={c.origin_location} destination={c.destination_location} />
               </div>
             ))}
