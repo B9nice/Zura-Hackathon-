@@ -92,7 +92,7 @@ function LoginForm() {
 
         <form onSubmit={onSubmit} className="stack" style={{ gap: 16 }}>
           <div className="field">
-            <label htmlFor="email">Admin email</label>
+            <label htmlFor="email">Email</label>
             <input
               id="email"
               type="email"
@@ -115,7 +115,7 @@ function LoginForm() {
                 onChange={(event) => setPassword(event.target.value)}
                 placeholder="Your Supabase Auth password"
               />
-              <span className="hint">Create the admin user in Supabase Dashboard → Authentication → Users.</span>
+              <span className="hint">Use the email and password from your Prova account.</span>
             </div>
           )}
           <button className="btn btn-primary" type="submit" disabled={busy || !configured}>
@@ -124,6 +124,9 @@ function LoginForm() {
         </form>
 
         <p className="muted small" style={{ marginTop: 22 }}>
+          New to Prova? <Link href="/signup"><strong>Create a normal Prova account</strong></Link>
+        </p>
+        <p className="muted small">
           Just verifying an item? <Link href="/verify">Open the Verification Centre</Link> — no
           sign-in required.
         </p>
