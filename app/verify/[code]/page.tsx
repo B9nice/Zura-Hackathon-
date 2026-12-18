@@ -138,10 +138,19 @@ export default function PublicVerifyPage({ params }: { params: Promise<{ code: s
                   <p className="muted small">{result.sealedDocument.name} · fingerprint {String(result.sealedDocument.sha256).slice(0, 16)}…</p>
                   {result.sealedDocument.url ? (
                     result.sealedDocument.type?.startsWith("image/") ? (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img src={result.sealedDocument.url} alt="Sealed exam paper" style={{ maxWidth: "100%", maxHeight: 520, objectFit: "contain", borderRadius: 12 }} />
+                      <>
+                        <a href={result.sealedDocument.url} target="_blank" rel="noreferrer">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={result.sealedDocument.url} alt="Sealed exam paper - tap to view full size" style={{ width: "100%", height: "auto", display: "block", borderRadius: 12, background: "#fff" }} />
+                        </a>
+                        <p className="muted small" style={{ marginTop: 8 }}>Tap image to view full size. Download to print the exam paper.</p>
+                        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 8 }}>
+                          <a className="btn btn-primary btn-small" href={result.sealedDocument.url} download={result.sealedDocument.name || "prova-exam-paper"}>⬇ Download exam paper</a>
+                          <a className="btn btn-secondary btn-small" href={result.sealedDocument.url} target="_blank" rel="noreferrer">View full image</a>
+                        </div>
+                      </>
                     ) : (
-                      <a className="btn btn-primary btn-small" href={result.sealedDocument.url} target="_blank" rel="noreferrer">Open sealed document</a>
+                      <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}><a className="btn btn-primary btn-small" href={result.sealedDocument.url} download={result.sealedDocument.name || "prova-exam-paper"}>⬇ Download exam paper</a><a className="btn btn-secondary btn-small" href={result.sealedDocument.url} target="_blank" rel="noreferrer">View full document</a></div>
                     )
                   ) : (
                     <p className="muted small">Original file is kept private by the organiser (fingerprint only), so exam questions cannot leak. Prova verified this QR and the exact sealed file fingerprint.</p>
