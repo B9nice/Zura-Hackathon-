@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import BackButton from "@/components/BackButton";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Logo } from "@/components/ui";
@@ -40,7 +41,7 @@ export default function SignupPage() {
   return (
     <main className="auth-wrap">
       <section className="card auth-card">
-        <Link href="/" aria-label="Prova home"><Logo /></Link>
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}><BackButton /><Link href="/" aria-label="Prova home"><Logo /></Link></div>
         <h1>Create your Prova account</h1>
         <p className="muted">For schools, WAEC centres, government agencies, dispatch companies and organisations that send packages. Receivers and riders do not need an account — WhatsApp is enough.</p>
         {error && <section className="notice notice-error" role="alert"><div><strong>Sign-up problem.</strong><p>{error}</p></div></section>}

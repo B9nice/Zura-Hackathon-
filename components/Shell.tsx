@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { getSupabaseBrowser } from "@/lib/supabase-browser";
 import { Loading, Logo, SetupNotice } from "./ui";
+import BackButton from "./BackButton";
 
 const NAV = [
   { href: "/dashboard", label: "Dashboard", icon: "▦" },
@@ -89,6 +90,7 @@ export default function Shell({ children }: { children: ReactNode }) {
 
       <div className="shell-main">
         <div className="mobile-bar">
+          <BackButton />
           <Link href="/dashboard">
             <Logo />
           </Link>
@@ -102,6 +104,7 @@ export default function Shell({ children }: { children: ReactNode }) {
           </button>
         </div>
         <main className="content">
+          <div style={{ marginBottom: 14 }}><BackButton /></div>
           {state === "loading" && <Loading label="Checking your session…" />}
           {state === "unconfigured" && (
             <>

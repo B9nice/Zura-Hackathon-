@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import BackButton from "@/components/BackButton";
 import { useState, type FormEvent } from "react";
 import { Logo } from "@/components/ui";
 
@@ -41,7 +42,7 @@ export default function SealPage() {
 
   return (
     <main className="container" style={{ padding: "28px 18px 60px", maxWidth: 860 }}>
-      <Link href="/" aria-label="Prova home"><Logo /></Link>
+      <div style={{ display: "flex", alignItems: "center", gap: 12 }}><BackButton /><Link href="/" aria-label="Prova home"><Logo /></Link></div>
       <h1 style={{ marginTop: 22 }}>Seal a real document or product 🛡️</h1>
       <p className="muted">
         Upload the actual exam paper image/PDF or product photo. Prova fingerprints the exact file,
