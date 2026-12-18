@@ -77,9 +77,11 @@ export default function BulkPage() {
             <label htmlFor="bulkfiles">Upload exam papers (images/PDFs, many at once)</label>
             <input id="bulkfiles" type="file" accept="image/*,application/pdf" multiple
               onChange={(e) => setFiles(Array.from(e.target.files ?? []).slice(0, 100))} />
-            <label style={{ display: "flex", gap: 8, alignItems: "flex-start", marginTop: 8 }}>
-                <input type="checkbox" checked={showDocument} onChange={(e) => setShowDocument(e.target.checked)} />
-                <span>Show document image when QR is scanned <span className="muted small">(leave off for secret exam questions; on for products/certificates people should see)</span></span>
+            <label style={{ display: "flex", gap: 12, alignItems: "center", margin: "14px 0", padding: "14px 16px", border: "2px solid #b6e61e", borderRadius: 14, background: showDocument ? "rgba(182,230,30,0.16)" : "rgba(182,230,30,0.06)", cursor: "pointer" }}>
+                <input type="checkbox" checked={showDocument} onChange={(e) => setShowDocument(e.target.checked)} style={{ width: 26, height: 26, accentColor: "#b6e61e", flexShrink: 0 }} />
+                <span style={{ fontWeight: 800, fontSize: 16 }}>👁️ Show document image when QR is scanned
+                  <span style={{ display: "block", fontWeight: 400, fontSize: 13, opacity: 0.85, marginTop: 4 }}>{showDocument ? "ON: scanner will see full image and can download/print it." : "OFF: private seal, fingerprint only. Turn ON if scanner should view/download/print the paper."}</span>
+                </span>
               </label>
               <span className="hint">Each file becomes its own sealed pack with chain ID + QR. Prova fingerprints each exact file; originals are not stored publicly.</span>
             {files.length > 0 && <span className="muted small">{files.length} file(s) selected: {files.map((f) => f.name).join(", ")}</span>}

@@ -78,9 +78,11 @@ export default function RegisterPage() {
               <label htmlFor="docfile">Upload document / exam paper / product image (optional, recommended)</label>
               <input id="docfile" type="file" accept="image/*,application/pdf"
                 onChange={(e) => { const f = e.target.files?.[0] ?? null; setFile(f); setPreview(f && f.type.startsWith("image/") ? URL.createObjectURL(f) : ""); }} />
-              <label style={{ display: "flex", gap: 8, alignItems: "flex-start", marginTop: 8 }}>
-                <input type="checkbox" checked={showDocument} onChange={(e) => setShowDocument(e.target.checked)} />
-                <span>Show document image when QR is scanned <span className="muted small">(leave off for secret exam questions; on for products/certificates people should see)</span></span>
+              <label style={{ display: "flex", gap: 12, alignItems: "center", margin: "14px 0", padding: "14px 16px", border: "2px solid #b6e61e", borderRadius: 14, background: showDocument ? "rgba(182,230,30,0.16)" : "rgba(182,230,30,0.06)", cursor: "pointer" }}>
+                <input type="checkbox" checked={showDocument} onChange={(e) => setShowDocument(e.target.checked)} style={{ width: 26, height: 26, accentColor: "#b6e61e", flexShrink: 0 }} />
+                <span style={{ fontWeight: 800, fontSize: 16 }}>👁️ Show document image when QR is scanned
+                  <span style={{ display: "block", fontWeight: 400, fontSize: 13, opacity: 0.85, marginTop: 4 }}>{showDocument ? "ON: scanner will see full image and can download/print it." : "OFF: private seal, fingerprint only. Turn ON if scanner should view/download/print the paper."}</span>
+                </span>
               </label>
               <span className="hint">Prova fingerprints the exact file (SHA-256) and seals it to this chain. The original is not stored publicly, so exam questions cannot leak.</span>
               {preview && /* eslint-disable-next-line @next/next/no-img-element */ <img src={preview} alt="Document preview" style={{ maxWidth: "100%", maxHeight: 260, objectFit: "contain", borderRadius: 12, marginTop: 8 }} />}
