@@ -81,6 +81,10 @@ function LoginForm() {
           </section>
         )}
 
+        <Link className="btn btn-primary" href="/signup" style={{ display: "block", textAlign: "center", margin: "18px 0 6px" }}>
+          ✨ New here? Create normal account
+        </Link>
+        <p className="muted small" style={{ textAlign: "center" }}>Already have an account? Sign in below.</p>
         <div className="auth-tabs" role="tablist" aria-label="Sign-in method">
           <button type="button" className={mode === "password" ? "active" : ""} onClick={() => setMode("password")}>
             Email &amp; password

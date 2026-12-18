@@ -28,7 +28,12 @@ export default function SignupPage() {
       if (data.session) router.replace("/dashboard");
       else setNotice("Account created. Check your email to confirm, then sign in.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Sign-up failed.");
+      const msg = err instanceof Error ? err.message : "Sign-up failed.";
+      setError(/rate limit/i.test(msg)
+        ? "Email limit reached for now. Wait a few minutes and try again, or sign in if you already created this account."
+        : /already registered|already exists/i.test(msg)
+          ? "This email already has a Prova account. Go to Sign in instead."
+          : msg);
     } finally { setBusy(false); }
   }
 
