@@ -542,3 +542,5 @@ h2 { font-size: clamp(1.2rem, 2.6vw, 1.65rem) !important; }
 @media (max-width: 430px) {
   .site-header .nav-links a[href="/secret"] { display: none; }
 }
+
+.auth-tabs button.active { background: #b6e61e; color: #0a0f02; }
