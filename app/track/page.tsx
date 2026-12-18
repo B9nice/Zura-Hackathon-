@@ -3,7 +3,6 @@ import { Suspense, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Logo } from "@/components/ui";
-import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 type Result = {
   exists: boolean;
@@ -37,7 +36,7 @@ function TrackInner() {
 
   return (
     <main className="secret-wrap">
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}><Link href="/" aria-label="Prova home"><Logo /></Link><LanguageSwitcher /></div>
+      <Link href="/" aria-label="Prova home"><Logo /></Link>
       <div className="secret-head">
         <div className="eyebrow">Track by chain ID</div>
         <h1>Trace files &amp; goods 🔎</h1>

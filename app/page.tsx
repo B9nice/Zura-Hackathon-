@@ -1,5 +1,4 @@
 import Link from "next/link";
-import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { Logo } from "@/components/ui";
 
 const trustPoints = [
@@ -74,7 +73,6 @@ export default function LandingPage() {
             <Link href="/secret">Secret QR</Link>
             <Link className="hide-mobile" href="/signup">Create account</Link>
             <Link href="/verify">Verify a chain</Link>
-            <LanguageSwitcher />
             <Link className="btn btn-primary btn-small" href="/dashboard">Open dashboard</Link>
           </nav>
         </div>

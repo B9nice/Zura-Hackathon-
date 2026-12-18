@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import QRCode from "qrcode";
 import { Logo } from "@/components/ui";
-import LanguageSwitcher from "@/components/LanguageSwitcher";
 
 /**
  * Prova Secret QR.
@@ -224,7 +223,7 @@ export default function SecretPage() {
 
   return (
     <main className="secret-wrap">
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}><Link href="/" aria-label="Prova home"><Logo /></Link><LanguageSwitcher /></div>
+      <Link href="/" aria-label="Prova home"><Logo /></Link>
       <div className="secret-head">
         <div className="eyebrow">Prova Secret QR</div>
         <h1>Send a secret as a QR code 🔐</h1>
