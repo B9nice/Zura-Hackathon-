@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { Logo } from "@/components/ui";
+import DownloadQrLabel from "@/components/DownloadQrLabel";
 
 interface SealResult {
   chain: { chain_code: string; item_description: string; origin_location: string; destination_location: string };
@@ -89,6 +90,7 @@ export default function SealPage() {
           <p className="muted small" style={{ wordBreak: "break-all" }}>File fingerprint (SHA-256): {result.fileHash}</p>
           {preview && /* eslint-disable-next-line @next/next/no-img-element */ <img src={preview} alt="Sealed exam paper" style={{ maxWidth: "100%", maxHeight: 420, objectFit: "contain", borderRadius: 12 }} />}
           <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap", marginTop: 16 }}>
+            <DownloadQrLabel code={result.chain.chain_code} item={result.chain.item_description} origin={result.chain.origin_location} destination={result.chain.destination_location} />
             <a className="btn btn-primary" href={result.verifyUrl}>Open verify page</a>
             <a className="btn btn-secondary" href={`/track?code=${result.chain.chain_code}`}>Track chain</a>
             <button className="btn btn-secondary" onClick={() => window.print()}>Print sealed cover</button>

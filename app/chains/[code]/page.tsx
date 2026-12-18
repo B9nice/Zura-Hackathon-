@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { use, useCallback, useEffect, useState, type FormEvent } from "react";
 import Shell from "@/components/Shell";
+import DownloadQrLabel from "@/components/DownloadQrLabel";
 import { ErrorNotice, Loading, PageHeader, StatusPill } from "@/components/ui";
 import { eventLabel, formatDate, shortHash, statusLabel, timeUntil } from "@/lib/format";
 import { apiFetch, apiJson } from "@/lib/supabase-browser";
@@ -211,7 +212,7 @@ export default function ChainDetailPage({ params }: { params: Promise<{ code: st
                 Scan to open the public verification page for {chain.chain_code}.
               </p>
               <div className="inline-actions" style={{ justifyContent: "center" }}>
-                <a className="btn btn-secondary btn-small" href={`/api/qr/${chain.chain_code}`} download>Download QR</a>
+                <DownloadQrLabel code={chain.chain_code} item={chain.item_description} origin={chain.origin_location} destination={chain.destination_location} />
                 <Link className="btn btn-ghost btn-small" href={`/verify/${chain.chain_code}`}>Verify</Link>
               </div>
             </section>

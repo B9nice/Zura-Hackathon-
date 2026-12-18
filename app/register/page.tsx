@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import Shell from "@/components/Shell";
+import DownloadQrLabel from "@/components/DownloadQrLabel";
 import { ErrorNotice, PageHeader, StatusPill } from "@/components/ui";
 import { apiJson } from "@/lib/supabase-browser";
 import type { Chain } from "@/lib/types";
@@ -162,7 +163,7 @@ export default function RegisterPage() {
               <div className="inline-actions" style={{ justifyContent: "center" }}>
                 <Link className="btn btn-primary btn-small" href={`/chains/${created.chain_code}`}>Open chain details</Link>
                 <a className="btn btn-secondary btn-small" href={verifyUrl} target="_blank" rel="noreferrer">Public verify page</a>
-                <a className="btn btn-ghost btn-small" href={`/api/qr/${created.chain_code}`} download>Download QR</a>
+                <DownloadQrLabel code={created.chain_code} item={created.item_description} origin={created.origin_location} destination={created.destination_location} />
               </div>
             </>
           ) : (

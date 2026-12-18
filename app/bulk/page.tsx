@@ -1,6 +1,7 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import Shell from "@/components/Shell";
+import DownloadQrLabel from "@/components/DownloadQrLabel";
 import { ErrorNotice, PageHeader } from "@/components/ui";
 import { apiJson } from "@/lib/supabase-browser";
 import type { Chain } from "@/lib/types";
@@ -90,7 +91,8 @@ export default function BulkPage() {
               <img src={`/api/qr/${c.chain_code}`} alt={`QR for ${c.chain_code}`} style={{ width: 140, background: "#fff", borderRadius: 10, padding: 6 }} />
               <div style={{ fontWeight: 800, marginTop: 8 }}>{c.chain_code}</div>
               <div style={{ fontSize: 13, opacity: 0.85 }}>{c.item_description}</div>
-              <div style={{ fontSize: 12, opacity: 0.7 }}>{c.origin_location} → {c.destination_location}</div>
+              <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 10 }}>{c.origin_location} → {c.destination_location}</div>
+              <DownloadQrLabel code={c.chain_code} item={c.item_description} origin={c.origin_location} destination={c.destination_location} />
             </div>
           ))}
         </div>
