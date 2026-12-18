@@ -70,9 +70,9 @@ export default function LandingPage() {
             <a className="hide-mobile" href="#how">How it works</a>
             <a className="hide-mobile" href="#security">Security</a>
             <a className="hide-mobile" href="#applications">Applications</a>
-            <Link href="/secret">Secret QR</Link>
+            <Link className="btn btn-primary btn-small" href="/secret">Secret QR</Link>
             <Link className="hide-mobile" href="/signup">Create account</Link>
-            <Link href="/verify">Verify a chain</Link>
+            <Link className="hide-mobile" href="/verify">Verify a chain</Link>
             <Link className="btn btn-primary btn-small" href="/dashboard">Open dashboard</Link>
           </nav>
         </div>
@@ -240,7 +240,7 @@ export default function LandingPage() {
 
         <section className="wrap section" id="applications">
           <div className="section-head">
-            <p className="eyebrow">Real-world applications</p>
+            <p className="eyebrow">Same custody engine, other applications</p>
             <h2>Wherever accountability changes hands.</h2>
           </div>
           <div className="grid-3">
