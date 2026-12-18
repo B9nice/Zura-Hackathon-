@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import BackButton from "@/components/BackButton";
 import QRCode from "qrcode";
 import { Logo } from "@/components/ui";
 
@@ -224,7 +223,7 @@ export default function SecretPage() {
 
   return (
     <main className="secret-wrap">
-      <div style={{ display: "flex", alignItems: "center", gap: 12 }}><BackButton /><Link href="/" aria-label="Prova home"><Logo /></Link></div>
+      <Link href="/" aria-label="Prova home"><Logo /></Link>
       <div className="secret-head">
         <div className="eyebrow">Prova Secret QR</div>
         <h1>Send a secret as a QR code 🔐</h1>

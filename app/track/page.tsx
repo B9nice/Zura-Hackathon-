@@ -1,7 +1,6 @@
 "use client";
 import { Suspense, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import BackButton from "@/components/BackButton";
 import { useSearchParams } from "next/navigation";
 import { Logo } from "@/components/ui";
 
@@ -37,7 +36,7 @@ function TrackInner() {
 
   return (
     <main className="secret-wrap">
-      <div style={{ display: "flex", alignItems: "center", gap: 12 }}><BackButton /><Link href="/" aria-label="Prova home"><Logo /></Link></div>
+      <Link href="/" aria-label="Prova home"><Logo /></Link>
       <div className="secret-head">
         <div className="eyebrow">Track by chain ID</div>
         <h1>Trace files &amp; goods 🔎</h1>
