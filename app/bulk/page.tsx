@@ -1,5 +1,5 @@
 "use client";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Shell from "@/components/Shell";
 import DownloadQrLabel from "@/components/DownloadQrLabel";
 import { ErrorNotice, PageHeader } from "@/components/ui";
@@ -16,6 +16,12 @@ export default function BulkPage() {
   const [error, setError] = useState("");
   const [created, setCreated] = useState<Chain[]>([]);
   const [files, setFiles] = useState<File[]>([]);
+  const [history, setHistory] = useState<Chain[]>([]);
+  useEffect(() => {
+    apiJson<{ chains: Chain[] }>("/api/chains")
+      .then((r) => setHistory(r.chains.slice(0, 12)))
+      .catch(() => {});
+  }, [created.length]);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault(); setBusy(true); setError(""); setCreated([]);
@@ -83,6 +89,24 @@ export default function BulkPage() {
           {busy ? `Creating chains… (${created.length} done)` : "Create all chains + QR codes"}
         </button>
       </form>
+      {history.length > 0 && (
+        <section style={{ marginTop: 28 }}>
+          <h2>Recent bulk / exam packs history</h2>
+          <p className="muted small">Your latest created packs stay here after refresh. Tap download for the organised QR label image.</p>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(180px,1fr))", gap: 16, marginTop: 14 }}>
+            {history.map((c) => (
+              <div key={c.chain_code} className="card" style={{ textAlign: "center", padding: 14 }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/api/qr/${c.chain_code}`} alt={`QR for ${c.chain_code}`} style={{ width: 140, background: "#fff", borderRadius: 10, padding: 6 }} />
+                <div style={{ fontWeight: 800, marginTop: 8 }}>{c.chain_code}</div>
+                <div style={{ fontSize: 13, opacity: 0.85 }}>{c.item_description}</div>
+                <div style={{ fontSize: 12, opacity: 0.7, marginBottom: 10 }}>{c.origin_location} → {c.destination_location}</div>
+                <DownloadQrLabel code={c.chain_code} item={c.item_description} origin={c.origin_location} destination={c.destination_location} />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
       {created.length > 0 && (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(180px,1fr))", gap: 16, marginTop: 20 }}>
           {created.map((c) => (
