@@ -22,6 +22,9 @@ export async function POST(request: Request) {
     const senderPhone = String(form.get("senderPhone") ?? "").trim();
     const receiverName = String(form.get("receiverName") ?? "").trim();
     const receiverPhone = String(form.get("receiverPhone") ?? "").trim();
+    const transporterName = String(form.get("transporterName") ?? "").trim();
+    const transporterPhone = String(form.get("transporterPhone") ?? "").trim();
+    const vehicleDetails = String(form.get("vehicleDetails") ?? "").trim();
     const maxScansRaw = String(form.get("maxScans") ?? "1");
     if (!(file instanceof File) || file.size === 0) {
       return NextResponse.json({ error: "Upload the exam paper image, PDF or product photo first." }, { status: 400 });
@@ -38,6 +41,9 @@ export async function POST(request: Request) {
       item, origin, destination, senderPhone, source: "public",
       receiverName: receiverName || undefined,
       receiverPhone: receiverPhone || undefined,
+      transporterName: transporterName || undefined,
+      transporterPhone: transporterPhone || undefined,
+      vehicleDetails: vehicleDetails || undefined,
       maxScans: maxScansRaw === "unlimited" ? null : Number(maxScansRaw),
       documentName: file.name,
       documentHash: fileHash,

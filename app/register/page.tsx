@@ -18,6 +18,8 @@ export default function RegisterPage() {
   const [transporterPhone, setTransporterPhone] = useState("");
   const [vehicleDetails, setVehicleDetails] = useState("");
   const [maxScans, setMaxScans] = useState("1");
+  const [file, setFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [created, setCreated] = useState<Chain | null>(null);
@@ -28,11 +30,24 @@ export default function RegisterPage() {
     setError("");
     setCreated(null);
     try {
-      const result = await apiJson<{ chain: Chain }>("/api/chains", {
-        method: "POST",
-        body: JSON.stringify({ item, origin, destination, senderPhone, receiverName, receiverPhone, transporterName, transporterPhone, vehicleDetails, maxScans: maxScans === "unlimited" ? null : Number(maxScans) }),
-      });
-      setCreated(result.chain);
+      if (file) {
+        const form = new FormData();
+        form.set("file", file); form.set("item", item); form.set("origin", origin);
+        form.set("destination", destination); form.set("senderPhone", senderPhone);
+        form.set("receiverName", receiverName); form.set("receiverPhone", receiverPhone);
+        form.set("transporterName", transporterName); form.set("transporterPhone", transporterPhone);
+        form.set("vehicleDetails", vehicleDetails); form.set("maxScans", maxScans);
+        const res = await fetch("/api/seal", { method: "POST", body: form });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Could not seal the document.");
+        setCreated(data.chain);
+      } else {
+        const result = await apiJson<{ chain: Chain }>("/api/chains", {
+          method: "POST",
+          body: JSON.stringify({ item, origin, destination, senderPhone, receiverName, receiverPhone, transporterName, transporterPhone, vehicleDetails, maxScans: maxScans === "unlimited" ? null : Number(maxScans) }),
+        });
+        setCreated(result.chain);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not register the item.");
     } finally {
@@ -48,7 +63,7 @@ export default function RegisterPage() {
     <Shell>
       <PageHeader
         eyebrow="New chain"
-        title="Register an item"
+        title="Register a document or item"
         description="Create a custody chain and issue its unique code and QR verification label. The sender starts as the current custodian."
       />
 
@@ -57,6 +72,14 @@ export default function RegisterPage() {
       <div className="detail-grid">
         <form className="card" onSubmit={onSubmit}>
           <div className="form-grid">
+            <div className="field full">
+              <label htmlFor="docfile">Upload document / exam paper / product image (optional, recommended)</label>
+              <input id="docfile" type="file" accept="image/*,application/pdf"
+                onChange={(e) => { const f = e.target.files?.[0] ?? null; setFile(f); setPreview(f && f.type.startsWith("image/") ? URL.createObjectURL(f) : ""); }} />
+              <span className="hint">Prova fingerprints the exact file (SHA-256) and seals it to this chain. The original is not stored publicly, so exam questions cannot leak.</span>
+              {preview && /* eslint-disable-next-line @next/next/no-img-element */ <img src={preview} alt="Document preview" style={{ maxWidth: "100%", maxHeight: 260, objectFit: "contain", borderRadius: 12, marginTop: 8 }} />}
+              {file && <span className="muted small">{file.name} · {(file.size / 1024).toFixed(0)} KB</span>}
+            </div>
             <div className="field full">
               <label htmlFor="item">Item description</label>
               <input id="item" required maxLength={200} value={item} onChange={(e) => setItem(e.target.value)} placeholder="e.g. Dell XPS 15 laptop, serial ending 4821" />
