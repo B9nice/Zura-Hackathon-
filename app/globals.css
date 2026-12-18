@@ -544,3 +544,15 @@ h2 { font-size: clamp(1.2rem, 2.6vw, 1.65rem) !important; }
 }
 
 .auth-tabs button.active { background: #b6e61e; color: #0a0f02; }
+
+/* Final mobile fit: no zoomed/cut header */
+@media (max-width: 640px) {
+  .site-header-inner { flex-wrap: wrap; padding: 10px 12px; row-gap: 8px; }
+  .site-nav { order: 2; width: 100%; justify-content: space-between; gap: 8px; }
+  .site-nav a { font-size: 0.8rem; white-space: nowrap; }
+  .site-nav .btn-small { padding: 7px 10px; font-size: 0.8rem; }
+  .hero { padding-top: 28px; }
+  .hero h1 { font-size: 2rem; line-height: 1.12; }
+  .hero p, .lead { font-size: 0.98rem; line-height: 1.55; }
+  body { font-size: 15px; }
+}
