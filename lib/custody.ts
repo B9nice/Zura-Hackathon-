@@ -198,6 +198,10 @@ export async function createChain(input: {
   transporterPhone?: string;
   vehicleDetails?: string;
   maxScans?: number | null;
+  documentName?: string;
+  documentHash?: string;
+  documentType?: string;
+  documentSize?: number;
 }): Promise<Chain> {
   const sender = normalizePhone(input.senderPhone);
   if (!sender) throw new Error("A valid sender phone number in international format is required.");
@@ -219,6 +223,10 @@ export async function createChain(input: {
     vehicle_details: input.vehicleDetails?.trim().slice(0, 200) || null,
     // Organiser-chosen QR scan allowance. null = unlimited scans.
     max_scans: input.maxScans === null ? null : Math.min(1000, Math.max(1, Math.floor(input.maxScans ?? 1))),
+    document_name: input.documentName?.slice(0, 200) || null,
+    document_hash: input.documentHash || null,
+    document_type: input.documentType || null,
+    document_size: input.documentSize ?? null,
   };
   let chain: Chain | null = null;
   for (let attempt = 0; attempt < 8 && !chain; attempt += 1) {

@@ -227,6 +227,11 @@ export default function SecretPage() {
       <div className="secret-head">
         <div className="eyebrow">Prova Secret QR</div>
         <h1>Send a secret as a QR code 🔐</h1>
+        <div className="secret-card" style={{ marginBottom: 16 }}>
+          <strong>🛡️ Seal a real exam paper, document or product</strong>
+          <p className="muted small">Upload the actual file/photo and Prova creates a chain ID + QR, fingerprints the exact file, and tracks handovers and scans to the receiver.</p>
+          <Link className="btn btn-primary" href="/seal">Upload &amp; create chain ID</Link>
+        </div>
         <p>Your message, photos and videos are locked on your phone. Only the person who scans the QR{mode === "create" ? " and knows the PIN" : ""} can open them.</p>
       </div>
       <div className="secret-steps">

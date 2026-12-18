@@ -284,6 +284,7 @@ export default function LandingPage() {
           </div>
           <div className="hero-actions">
             <Link className="btn btn-primary" href="/secret">Create a secret QR</Link>
+            <Link className="btn btn-secondary" href="/seal">Seal exam paper / product</Link>
           </div>
         </section>
 

@@ -78,6 +78,12 @@ export async function GET(_request: Request, { params }: { params: Promise<{ cod
           }
         : null,
       warnings: [...scanWarnings, ...report.warnings],
+      sealedDocument: createdEvent?.metadata?.document_hash ? {
+        name: createdEvent.metadata.document_name ?? null,
+        sha256: createdEvent.metadata.document_hash,
+        type: createdEvent.metadata.document_type ?? null,
+        size: createdEvent.metadata.document_size ?? null,
+      } : null,
       scan: { scanNumber, alreadyScanned, firstScan: scanNumber === 1, maxScans, remaining: maxScans === null ? null : Math.max(0, maxScans - scanNumber), overLimit },
       timeline: report.events.map((event) => ({
         sequence: event.sequence,
