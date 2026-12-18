@@ -23,7 +23,7 @@ interface PublicVerification {
   integrity?: { valid: boolean; checkedEvents: number; problems: string[] } | null;
   pendingHandover?: { to_phone: string; expires_at: string; is_final: boolean } | null;
   warnings?: string[];
-  scan?: { scanNumber: number; alreadyScanned: boolean; firstScan: boolean };
+  scan?: { scanNumber: number; alreadyScanned: boolean; firstScan: boolean; maxScans: number | null; remaining: number | null; overLimit: boolean };
   timeline?: Array<{
     sequence: number;
     event_type: string;
@@ -115,13 +115,19 @@ export default function PublicVerifyPage({ params }: { params: Promise<{ code: s
                 <section className="card" style={result.scan.alreadyScanned
                   ? { borderColor: "rgba(255,107,122,0.6)", background: "rgba(255,107,122,0.08)" }
                   : { borderColor: "rgba(182,230,30,0.55)" }}>
-                  <strong>{result.scan.alreadyScanned
-                    ? `⚠️ Already scanned — this is scan number ${result.scan.scanNumber}`
-                    : "✅ First scan — this QR code has never been scanned before"}</strong>
+                  <strong>{result.scan.overLimit
+                    ? `⚠️ Scan limit exceeded — this is scan number ${result.scan.scanNumber}`
+                    : result.scan.maxScans === null
+                      ? `✅ Scan ${result.scan.scanNumber} — organiser allowed unlimited scans`
+                      : `✅ Scan ${result.scan.scanNumber} of ${result.scan.maxScans} allowed by the organiser`}</strong>
                   <p className="muted small" style={{ marginTop: 6 }}>
-                    {result.scan.alreadyScanned
-                      ? "A genuine exam pack QR should be scanned only once, at delivery. This pack may have been opened or tampered with. Investigate before use."
-                      : "This is the one-time first scan for this pack. Any later scan will be detected and flagged as possible tampering."}
+                    {result.scan.overLimit
+                      ? "This pack has been scanned more times than the organiser allowed. It may have been opened or tampered with. Investigate before use."
+                      : result.scan.maxScans === null
+                        ? "Every scan is still recorded in the audit history."
+                        : result.scan.remaining === 0
+                          ? "That was the last allowed scan. Any further scan will be flagged as possible tampering."
+                          : `${result.scan.remaining} allowed scan(s) remaining. Scans beyond the limit will be flagged.`}
                   </p>
                 </section>
               )}

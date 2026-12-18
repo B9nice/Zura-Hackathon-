@@ -17,6 +17,7 @@ export default function RegisterPage() {
   const [transporterName, setTransporterName] = useState("");
   const [transporterPhone, setTransporterPhone] = useState("");
   const [vehicleDetails, setVehicleDetails] = useState("");
+  const [maxScans, setMaxScans] = useState("1");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [created, setCreated] = useState<Chain | null>(null);
@@ -29,7 +30,7 @@ export default function RegisterPage() {
     try {
       const result = await apiJson<{ chain: Chain }>("/api/chains", {
         method: "POST",
-        body: JSON.stringify({ item, origin, destination, senderPhone, receiverName, receiverPhone, transporterName, transporterPhone, vehicleDetails }),
+        body: JSON.stringify({ item, origin, destination, senderPhone, receiverName, receiverPhone, transporterName, transporterPhone, vehicleDetails, maxScans: maxScans === "unlimited" ? null : Number(maxScans) }),
       });
       setCreated(result.chain);
     } catch (err) {
@@ -87,6 +88,18 @@ export default function RegisterPage() {
             <div className="field full">
               <label htmlFor="vehicle">Vehicle details</label>
               <input id="vehicle" value={vehicleDetails} onChange={(e) => setVehicleDetails(e.target.value)} placeholder="e.g. Bajaj motorcycle, plate KJA-482-XK, red box" />
+            </div>
+            <div className="field">
+              <label htmlFor="maxScans">QR scan allowance (organiser chooses)</label>
+              <select id="maxScans" value={maxScans} onChange={(e) => setMaxScans(e.target.value)}>
+                <option value="1">1 scan only (exam packs)</option>
+                <option value="2">2 scans</option>
+                <option value="3">3 scans</option>
+                <option value="5">5 scans</option>
+                <option value="10">10 scans</option>
+                <option value="unlimited">Unlimited scans</option>
+              </select>
+              <span className="muted small">Scans beyond this limit are flagged as possible tampering.</span>
             </div>
             <div className="field full">
               <label htmlFor="sender">Sender WhatsApp number</label>

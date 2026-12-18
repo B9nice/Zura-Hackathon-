@@ -10,6 +10,7 @@ export default function BulkPage() {
   const [origin, setOrigin] = useState("WAEC Office");
   const [destination, setDestination] = useState("Hall B");
   const [senderPhone, setSenderPhone] = useState("");
+  const [maxScans, setMaxScans] = useState("1");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [created, setCreated] = useState<Chain[]>([]);
@@ -23,7 +24,7 @@ export default function BulkPage() {
       for (const item of lines) {
         const r = await apiJson<{ chain: Chain }>("/api/chains", {
           method: "POST",
-          body: JSON.stringify({ item, origin, destination, senderPhone }),
+          body: JSON.stringify({ item, origin, destination, senderPhone, maxScans: maxScans === "unlimited" ? null : Number(maxScans) }),
         });
         out.push(r.chain); setCreated([...out]);
       }
@@ -46,6 +47,13 @@ export default function BulkPage() {
           <div className="field"><label>From</label><input required value={origin} onChange={(e) => setOrigin(e.target.value)} /></div>
           <div className="field"><label>To (destination)</label><input required value={destination} onChange={(e) => setDestination(e.target.value)} /></div>
           <div className="field"><label>Sender phone</label><input value={senderPhone} onChange={(e) => setSenderPhone(e.target.value)} placeholder="+234..." /></div>
+          <div className="field"><label>QR scans allowed per pack (organiser chooses)</label>
+            <select value={maxScans} onChange={(e) => setMaxScans(e.target.value)}>
+              <option value="1">1 scan only</option><option value="2">2 scans</option>
+              <option value="3">3 scans</option><option value="5">5 scans</option>
+              <option value="10">10 scans</option><option value="unlimited">Unlimited</option>
+            </select>
+          </div>
         </div>
         <button className="btn btn-primary" disabled={busy} style={{ marginTop: 16 }}>
           {busy ? `Creating chains… (${created.length} done)` : "Create all chains + QR codes"}

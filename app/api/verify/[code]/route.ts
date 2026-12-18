@@ -36,9 +36,13 @@ export async function GET(_request: Request, { params }: { params: Promise<{ cod
       .eq("chain_id", chain.id)
       .eq("action", "verification_attempt");
     const scanNumber = scanCount ?? 1;
-    const alreadyScanned = scanNumber > 1;
-    const scanWarnings = alreadyScanned
-      ? [`⚠️ ALREADY SCANNED: this QR code has been scanned ${scanNumber} times. A genuine first scan should happen only once, at delivery. Treat this pack as possibly opened or tampered with and investigate before use.`]
+    const createdEvent = report.events.find((e) => e.event_type === "created");
+    const rawMax = createdEvent?.metadata?.max_scans;
+    const maxScans = rawMax === null ? null : typeof rawMax === "number" ? rawMax : 1;
+    const overLimit = maxScans !== null && scanNumber > maxScans;
+    const alreadyScanned = overLimit;
+    const scanWarnings = overLimit
+      ? [`⚠️ SCAN LIMIT EXCEEDED: organiser allowed ${maxScans} scan${maxScans === 1 ? "" : "s"}, but this QR code has now been scanned ${scanNumber} times. Treat this pack as possibly opened or tampered with and investigate before use.`]
       : [];
     const { data: publicChain } = await supabase
       .from("public_chains")
@@ -74,7 +78,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ cod
           }
         : null,
       warnings: [...scanWarnings, ...report.warnings],
-      scan: { scanNumber, alreadyScanned, firstScan: !alreadyScanned },
+      scan: { scanNumber, alreadyScanned, firstScan: scanNumber === 1, maxScans, remaining: maxScans === null ? null : Math.max(0, maxScans - scanNumber), overLimit },
       timeline: report.events.map((event) => ({
         sequence: event.sequence,
         event_type: event.event_type,
