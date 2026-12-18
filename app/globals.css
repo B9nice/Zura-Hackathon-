@@ -556,3 +556,15 @@ h2 { font-size: clamp(1.2rem, 2.6vw, 1.65rem) !important; }
   .hero p, .lead { font-size: 0.98rem; line-height: 1.55; }
   body { font-size: 15px; }
 }
+
+/* Stop left-edge text cut on phones */
+*, *::before, *::after { box-sizing: border-box; }
+@media (max-width: 640px) {
+  html, body { width: 100%; overflow-x: hidden; }
+  .wrap, .container { width: 100%; max-width: 100%; padding-left: 18px; padding-right: 18px; margin-left: auto; margin-right: auto; }
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .hero > *, .section > *, .card { min-width: 0; max-width: 100%; }
+  .hero h1, .hero p, .eyebrow { overflow-wrap: break-word; }
+  .hero-actions { flex-wrap: wrap; }
+  .hero-actions .btn { flex: 1 1 150px; text-align: center; }
+}
