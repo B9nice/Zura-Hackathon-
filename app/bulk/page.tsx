@@ -14,19 +14,35 @@ export default function BulkPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [created, setCreated] = useState<Chain[]>([]);
+  const [files, setFiles] = useState<File[]>([]);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault(); setBusy(true); setError(""); setCreated([]);
     const lines = items.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 100);
-    if (!lines.length) { setError("Add at least one exam paper, one per line."); setBusy(false); return; }
+    if (!files.length && !lines.length) { setError("Upload exam paper files, or add at least one exam paper name per line."); setBusy(false); return; }
     const out: Chain[] = [];
     try {
-      for (const item of lines) {
-        const r = await apiJson<{ chain: Chain }>("/api/chains", {
-          method: "POST",
-          body: JSON.stringify({ item, origin, destination, senderPhone, maxScans: maxScans === "unlimited" ? null : Number(maxScans) }),
-        });
-        out.push(r.chain); setCreated([...out]);
+      if (files.length) {
+        for (let i = 0; i < files.length; i += 1) {
+          const file = files[i];
+          const title = lines[i] || file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
+          const form = new FormData();
+          form.set("file", file); form.set("item", title); form.set("origin", origin);
+          form.set("destination", destination); form.set("senderPhone", senderPhone);
+          form.set("maxScans", maxScans);
+          const res = await fetch("/api/seal", { method: "POST", body: form });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || `Could not seal ${file.name}`);
+          out.push(data.chain); setCreated([...out]);
+        }
+      } else {
+        for (const item of lines) {
+          const r = await apiJson<{ chain: Chain }>("/api/chains", {
+            method: "POST",
+            body: JSON.stringify({ item, origin, destination, senderPhone, maxScans: maxScans === "unlimited" ? null : Number(maxScans) }),
+          });
+          out.push(r.chain); setCreated([...out]);
+        }
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Bulk registration failed part-way.");
@@ -36,12 +52,19 @@ export default function BulkPage() {
   return (
     <Shell>
       <PageHeader eyebrow="Bulk send" title="Send many exam papers at once"
-        description="One line per exam pack. Prova creates a separate chain code and QR label for each, all going to the same destination." />
+        description="Upload many real exam paper images/PDFs at once. Prova seals each file, creates a separate chain code and QR label for each pack, all going to the same destination." />
       {error && <ErrorNotice message={error} />}
       <form className="card" onSubmit={onSubmit}>
         <div className="form-grid">
           <div className="field full">
-            <label htmlFor="items">Exam papers (one per line, up to 100)</label>
+            <label htmlFor="bulkfiles">Upload exam papers (images/PDFs, many at once)</label>
+            <input id="bulkfiles" type="file" accept="image/*,application/pdf" multiple
+              onChange={(e) => setFiles(Array.from(e.target.files ?? []).slice(0, 100))} />
+            <span className="hint">Each file becomes its own sealed pack with chain ID + QR. Prova fingerprints each exact file; originals are not stored publicly.</span>
+            {files.length > 0 && <span className="muted small">{files.length} file(s) selected: {files.map((f) => f.name).join(", ")}</span>}
+          </div>
+          <div className="field full">
+            <label htmlFor="items">Exam paper names / captions (one per line, optional if uploading)</label>
             <textarea id="items" rows={8} value={items} onChange={(e) => setItems(e.target.value)} />
           </div>
           <div className="field"><label>From</label><input required value={origin} onChange={(e) => setOrigin(e.target.value)} /></div>
